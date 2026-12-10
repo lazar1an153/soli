@@ -66,6 +66,23 @@ dropped). It's undo turned into something you can scrub, and it pairs with
 same number always gives the same cards on every machine, so you can replay a
 tough one or send it to a friend.
 
+## Modern Edition(TM) (a parody, off by default)
+
+`Options > Modern Edition(TM) (parody)` turns Soli into the thing it was built
+to avoid, as a joke: an ad before every deal (sometimes two, sometimes the skip
+button dodges you, sometimes it "buffers"), a rotating banner ad eating the
+bottom of the table, Gemz, Energy that every deal costs, Premium Undo(TM) at 3
+Gemz a go, the Rewind Ribbon locked behind "VIP", a Soli Pass with rewards like
+Lint, mystery crates, a rate-us popup where every button is five stars, and a
+confirm-shaming "are you sure?" when you leave.
+
+Every product, company and currency in it is invented and drawn in code
+(`scripts/ads_art.gd`, `scripts/modern.gd`). Nothing can be bought, no money is
+involved, and nothing ever goes online: every "buy" button ends in "purchase
+failed successfully". Turn the option off and the clean game is back.
+
+![Soli Modern Edition](docs/screenshot-modern.png)
+
 ## Build standalone executables
 
 `export_presets.cfg` has **Windows Desktop** and **Linux** presets that embed
