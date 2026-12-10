@@ -3,6 +3,7 @@ extends Node2D
 const Klondike = preload("res://scripts/klondike.gd")
 const CardArt = preload("res://scripts/card_art.gd")
 const CardNode = preload("res://scripts/card_node.gd")
+const Audio = preload("res://scripts/audio.gd")
 ## Soli: table, input, menus, the Rewind Ribbon and the win cascade.
 
 const SETTINGS_PATH := "user://settings.cfg"
@@ -12,6 +13,7 @@ const ANIM := 0.14
 
 enum { M_NEW, M_RESTART, M_CHOOSE, M_UNDO, M_REDO, M_QUIT,
 	M_DRAW1 = 10, M_DRAW3, M_STANDARD, M_VEGAS, M_NOSCORE, M_TIMER, M_AUTOFINISH,
+	M_SFX, M_MUSIC, M_NEXT_TUNE,
 	M_BACK0 = 20,
 	M_HOWTO = 30, M_ABOUT }
 
@@ -30,6 +32,11 @@ var opt_scoring := Klondike.Scoring.STANDARD
 var opt_timer := true
 var opt_autofinish := true
 var opt_back := 0
+var opt_sfx := true
+var opt_music := true
+var opt_tune := 0
+
+var audio: Node
 
 var elapsed := 0.0
 var timer_running := false
@@ -80,6 +87,11 @@ var msg_timer := 0.0
 func _ready() -> void:
 	randomize()
 	_load_settings()
+	audio = Audio.new()
+	audio.sfx_enabled = opt_sfx
+	audio.tune_index = opt_tune
+	add_child(audio)
+	audio.set_music(opt_music)
 	for c in 52:
 		var n := CardNode.new()
 		n.card = c
@@ -101,6 +113,7 @@ func new_game(number := -1) -> void:
 	autofinishing = false
 	_cancel_drag()
 	game.deal(number, opt_draw, opt_scoring)
+	audio.play("shuffle")
 	history = [game.snapshot()]
 	cursor = 0
 	elapsed = 0.0
@@ -134,6 +147,7 @@ func _goto(index: int) -> void:
 	autofinishing = false
 	_cancel_drag()
 	cursor = index
+	audio.play("tick")
 	game.restore(history[cursor])
 	_sync(true)
 	_update_ui()
@@ -168,8 +182,10 @@ func _run_autofinish(plan: Array) -> void:
 			return
 		if step[0] < 0:
 			game.draw()
+			audio.play("draw")
 		else:
 			game.move(step[0], game.piles[step[0]].size() - 1, step[1])
+			audio.play("home")
 		_commit(false)
 		start_cursor = cursor
 	autofinishing = false
@@ -331,6 +347,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				_on_release()
 		elif mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed and not celebrating:
 			if not autofinishing and game.sweep_to_foundations() > 0:
+				audio.play("home")
 				_commit()
 	elif event is InputEventMouseMotion and not drag_nodes.is_empty():
 		var pos: Vector2 = event.position
@@ -356,8 +373,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_RIGHT:
 				redo()
 			KEY_SPACE:
-				if not celebrating and not autofinishing and game.draw():
-					_commit()
+				if not celebrating and not autofinishing:
+					_draw_stock()
+			KEY_M:
+				_on_menu(M_MUSIC)
 
 
 func _on_press(pos: Vector2, double: bool) -> void:
@@ -372,8 +391,7 @@ func _on_press(pos: Vector2, double: bool) -> void:
 	if pile < 0:
 		return
 	if pile == Klondike.STOCK:
-		if game.draw():
-			_commit()
+		_draw_stock()
 		return
 	if idx < 0:
 		return
@@ -386,6 +404,7 @@ func _on_press(pos: Vector2, double: bool) -> void:
 		if f >= 0:
 			_cancel_drag()
 			game.move(pile, idx, f)
+			audio.play("home")
 			_commit()
 			return
 	if (pile == Klondike.WASTE or Klondike.is_foundation(pile)) and idx != p.size() - 1:
@@ -398,6 +417,7 @@ func _on_press(pos: Vector2, double: bool) -> void:
 	drag_offsets.clear()
 	var first: CardNode = cards[card]
 	drag_grab = pos - first.position
+	audio.play("pick")
 	for i in range(idx, p.size()):
 		var n: CardNode = cards[p[i]]
 		if n.tween:
@@ -414,11 +434,22 @@ func _on_release() -> void:
 	var target := _best_drop() if drag_moved else -1
 	var from := drag_from
 	var index := drag_index
+	var moved := drag_moved
 	_cancel_drag()
 	if target >= 0 and game.move(from, index, target):
+		audio.play("home" if Klondike.is_foundation(target) else "place")
 		_commit()
 	else:
+		if moved:
+			audio.play("bad")
 		_sync(true)
+
+
+func _draw_stock() -> void:
+	var recycling: bool = game.piles[Klondike.STOCK].is_empty()
+	if game.draw():
+		audio.play("shuffle" if recycling else "draw")
+		_commit()
 
 
 func _cancel_drag() -> void:
@@ -510,6 +541,7 @@ func _build_trail() -> void:
 func _start_celebration() -> void:
 	celebrating = true
 	timer_running = false
+	audio.play("win")
 	var bonus := 0
 	if game.scoring == Klondike.Scoring.STANDARD and elapsed >= 30.0:
 		bonus = int(700000.0 / elapsed)
@@ -621,6 +653,10 @@ func _build_ui() -> void:
 	om.add_separator()
 	om.add_check_item("Show Timer", M_TIMER)
 	om.add_check_item("Auto-finish", M_AUTOFINISH)
+	om.add_separator()
+	om.add_check_item("Sound Effects", M_SFX)
+	om.add_check_item("Music", M_MUSIC, KEY_M)
+	om.add_item("Next Tune", M_NEXT_TUNE)
 	back_menu = PopupMenu.new()
 	for i in CardArt.BACKS.size():
 		back_menu.add_radio_check_item(CardArt.BACKS[i].name, M_BACK0 + i)
@@ -784,6 +820,20 @@ func _on_menu(id: int) -> void:
 			_next_deal_note()
 		M_TIMER:
 			opt_timer = not opt_timer
+		M_SFX:
+			opt_sfx = not opt_sfx
+			audio.sfx_enabled = opt_sfx
+		M_MUSIC:
+			opt_music = not opt_music
+			audio.set_music(opt_music)
+			_flash("Music on: %s" % audio.tune_name() if opt_music else "Music off")
+		M_NEXT_TUNE:
+			if not opt_music:
+				opt_music = true
+			audio.tune_index = (audio.tune_index + 1) % Audio.TUNES.size()
+			audio.set_music(true)
+			opt_tune = audio.tune_index
+			_flash("Now playing: %s" % audio.tune_name())
 		M_AUTOFINISH:
 			opt_autofinish = not opt_autofinish
 			if opt_autofinish and not celebrating:
@@ -827,6 +877,8 @@ func _refresh_menu_checks() -> void:
 	om.set_item_checked(om.get_item_index(M_NOSCORE), opt_scoring == Klondike.Scoring.NONE)
 	om.set_item_checked(om.get_item_index(M_TIMER), opt_timer)
 	om.set_item_checked(om.get_item_index(M_AUTOFINISH), opt_autofinish)
+	om.set_item_checked(om.get_item_index(M_SFX), opt_sfx)
+	om.set_item_checked(om.get_item_index(M_MUSIC), opt_music)
 	for i in CardArt.BACKS.size():
 		back_menu.set_item_checked(i, opt_back == i)
 
@@ -871,6 +923,9 @@ func _load_settings() -> void:
 	opt_timer = bool(cf.get_value("options", "timer", true))
 	opt_autofinish = bool(cf.get_value("options", "autofinish", true))
 	opt_back = clampi(int(cf.get_value("options", "back", 0)), 0, CardArt.BACKS.size() - 1)
+	opt_sfx = bool(cf.get_value("options", "sfx", true))
+	opt_music = bool(cf.get_value("options", "music", true))
+	opt_tune = clampi(int(cf.get_value("options", "tune", 0)), 0, Audio.TUNES.size() - 1)
 
 
 func _save_settings() -> void:
@@ -881,6 +936,9 @@ func _save_settings() -> void:
 	cf.set_value("options", "timer", opt_timer)
 	cf.set_value("options", "autofinish", opt_autofinish)
 	cf.set_value("options", "back", opt_back)
+	cf.set_value("options", "sfx", opt_sfx)
+	cf.set_value("options", "music", opt_music)
+	cf.set_value("options", "tune", opt_tune)
 	cf.save(SETTINGS_PATH)
 
 
@@ -911,7 +969,8 @@ back to any earlier moment and look around. Make a different move from
 there and you branch off a new line; the old future is dropped.
 Ctrl+Z / Ctrl+Y or the Left / Right arrow keys step one notch.
 
-Keys: F2 new game, Space turns the deck."""
+Keys: F2 new game, Space turns the deck, M music on/off.
+Pick a different tune with Options > Next Tune."""
 
 const ABOUT := """Soli 1.0
 Classic Klondike solitaire. No ads, no accounts, no daily nags.

@@ -26,11 +26,22 @@ Godot editor and press F5.
 | Send everything that can go home | Right-click |
 | Undo / redo | Ctrl+Z / Ctrl+Y, or Left / Right arrows |
 | New game | F2 |
+| Music on / off | M |
 
 The **Options** menu has Draw One / Draw Three, Standard / Vegas / No scoring,
 a timer toggle, auto-finish, and four card backs. Settings are remembered.
 Draw and scoring changes apply from the next deal (immediately if you haven't
 moved yet). The timer pauses when the window loses focus.
+
+## Sound and music
+
+Every sound is synthesized in code at startup (`scripts/audio.gd`) with
+square, triangle and noise voices like an old sound chip, so there are no
+audio files. Three original chiptune loops: **Green Felt**, **Vegas After
+Dark** and **Shuffle Up**, each built by a small seeded composer over a
+hand-picked chord progression. They're rendered on a background thread, so
+the music starts a couple of seconds after launch. `Options` has Sound Effects
+and Music toggles plus Next Tune, and M mutes music.
 
 ## The fresh bit: the Rewind Ribbon
 
