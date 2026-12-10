@@ -1,0 +1,6 @@
+.godot/
+builds/
+*.tmp
+tools/*
+!tools/.gdignore
+*.zip
