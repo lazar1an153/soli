@@ -5,6 +5,7 @@ const CardArt = preload("res://scripts/card_art.gd")
 const CardNode = preload("res://scripts/card_node.gd")
 const Audio = preload("res://scripts/audio.gd")
 const PixelArt = preload("res://scripts/pixel_art.gd")
+const Modern = preload("res://scripts/modern.gd")
 ## Soli: table, input, menus, the Rewind Ribbon and the win cascade.
 
 const SETTINGS_PATH := "user://settings.cfg"
@@ -17,7 +18,8 @@ enum { M_NEW, M_RESTART, M_CHOOSE, M_UNDO, M_REDO, M_QUIT,
 	M_SFX, M_MUSIC, M_NEXT_TUNE,
 	M_BACK0 = 20,
 	M_HOWTO = 30, M_ABOUT,
-	M_LOOK0 = 40 }
+	M_LOOK0 = 40,
+	M_MODERN = 50, M_SHOP, M_PASS }
 
 const LOOKS := ["Classic Look", "16-bit Deluxe Look"]
 
@@ -49,6 +51,8 @@ var ui_k := 1.0
 var felt_tex: Texture2D
 
 var audio: Node
+var modern: Modern            # Modern Edition(TM): the opt-in parody mode
+var _deal_paid := false       # the pre-deal ad for this deal has been sat through
 
 var elapsed := 0.0
 var timer_running := false
@@ -119,7 +123,9 @@ func _ready() -> void:
 	_build_ui()
 	get_viewport().size_changed.connect(_layout)
 	_apply_look()
+	_deal_paid = true  # the launch ad covers the first deal
 	new_game()
+	modern.launch()
 
 
 # ---------------------------------------------------------------- game flow
@@ -127,6 +133,12 @@ func _ready() -> void:
 func new_game(number := -1) -> void:
 	if number < 1:
 		number = randi_range(1, 999999)
+	if modern.enabled and not _deal_paid:
+		modern.before_deal(func():
+			_deal_paid = true
+			new_game(number))
+		return
+	_deal_paid = false
 	_stop_celebration()
 	autofinishing = false
 	_cancel_drag()
@@ -155,6 +167,7 @@ func _commit(check := true) -> void:
 	_sync(true)
 	_update_ui()
 	if check:
+		modern.on_move()
 		_check_end()
 
 
@@ -172,7 +185,10 @@ func _goto(index: int) -> void:
 
 
 func undo() -> void:
-	_goto(cursor - 1)
+	if cursor == 0 or celebrating:
+		return
+	if modern.try_undo():
+		_goto(cursor - 1)
 
 
 func redo() -> void:
@@ -377,6 +393,8 @@ func _draw_pixel_table() -> void:
 # ------------------------------------------------------------------- input
 
 func _unhandled_input(event: InputEvent) -> void:
+	if modern.is_blocking():
+		return
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
@@ -597,6 +615,7 @@ func _start_celebration() -> void:
 	text += "Time %s  ·  %d moves\nClick anywhere to deal again." % [_fmt_time(elapsed), cursor]
 	win_label.text = text
 	_record_win()
+	modern.on_win()
 	bounce_queue.clear()
 	for rank in range(13, 0, -1):
 		for f in range(Klondike.FOUNDATION_FIRST, Klondike.TABLEAU_FIRST):
@@ -708,6 +727,8 @@ func _build_ui() -> void:
 	om.add_separator()
 	for i in LOOKS.size():
 		om.add_radio_check_item(LOOKS[i], M_LOOK0 + i)
+	om.add_separator()
+	om.add_check_item("Modern Edition(TM) (parody)", M_MODERN)
 	var hm := _menu(hb, "Help")
 	help_menu = hm
 	hm.add_item("How to Play", M_HOWTO)
@@ -715,6 +736,13 @@ func _build_ui() -> void:
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hb.add_child(spacer)
+	modern = Modern.new()
+	var mlayer := CanvasLayer.new()
+	mlayer.layer = 20
+	add_child(mlayer)
+	mlayer.add_child(modern)
+	modern.setup(self, hb)
+	modern.load_cfg(_settings_file())
 	msg_label = Label.new()
 	hb.add_child(msg_label)
 	var pad := Control.new()
@@ -831,9 +859,10 @@ func _apply_look() -> void:
 	deal_dialog.theme = pixel_theme if px else null
 	ui_k = 1.0 / 3.0 if px else 1.0
 	top_h = 14.0 if px else TOP_H
-	bottom_h = 22.0 if px else BOTTOM_H
+	bottom_h = base_bottom_h() + modern.banner_height()
 	top_panel.offset_bottom = top_h
-	bottom_panel.offset_top = -bottom_h
+	bottom_panel.offset_top = -base_bottom_h()
+	modern.set_look(px)
 	ribbon_label.custom_minimum_size.x = roundf(210.0 * ui_k)
 	status_box.add_theme_constant_override("separation", roundi(24.0 * ui_k))
 	win_label.add_theme_font_size_override("font_size", 16 if px else 20)
@@ -936,6 +965,8 @@ func _on_menu(id: int) -> void:
 			audio.set_music(true)
 			opt_tune = audio.tune_index
 			_flash("Now playing: %s" % audio.tune_name())
+		M_MODERN:
+			modern.toggle()
 		M_AUTOFINISH:
 			opt_autofinish = not opt_autofinish
 			if opt_autofinish and not celebrating:
@@ -989,6 +1020,7 @@ func _refresh_menu_checks() -> void:
 		back_menu.set_item_checked(i, opt_back == i)
 	for i in LOOKS.size():
 		om.set_item_checked(om.get_item_index(M_LOOK0 + i), opt_look == i)
+	om.set_item_checked(om.get_item_index(M_MODERN), modern.enabled)
 
 
 func _update_ui() -> void:
@@ -1008,9 +1040,11 @@ func _update_ui() -> void:
 	time_label.text = "Time %s" % _fmt_time(elapsed)
 	ribbon.max_value = maxi(1, history.size() - 1)
 	ribbon.set_value_no_signal(cursor)
-	ribbon.editable = history.size() > 1 and not celebrating
+	ribbon.editable = history.size() > 1 and not celebrating and not modern.enabled
 	var last := history.size() - 1
-	if cursor < last:
+	if modern.enabled:
+		ribbon_label.text = "Rewind is VIP only  ·  Undo %d Gemz" % Modern.UNDO_COST
+	elif cursor < last:
 		ribbon_label.text = "Move %d of %d  ·  rewound" % [cursor, last]
 	else:
 		ribbon_label.text = "Move %d" % cursor
@@ -1049,7 +1083,19 @@ func _save_settings() -> void:
 	cf.set_value("options", "music", opt_music)
 	cf.set_value("options", "tune", opt_tune)
 	cf.set_value("options", "look", opt_look)
+	if modern:
+		modern.save_cfg(cf)
 	cf.save(SETTINGS_PATH)
+
+
+func _settings_file() -> ConfigFile:
+	var cf := ConfigFile.new()
+	cf.load(SETTINGS_PATH)
+	return cf
+
+
+func base_bottom_h() -> float:
+	return 22.0 if opt_look == 1 else BOTTOM_H
 
 
 func _stat(key: String) -> int:
@@ -1082,7 +1128,7 @@ Ctrl+Z / Ctrl+Y or the Left / Right arrow keys step one notch.
 Keys: F2 new game, Space turns the deck, M music on/off.
 Pick a different tune with Options > Next Tune."""
 
-const ABOUT := """Soli 1.1
+const ABOUT := """Soli 1.2
 Classic Klondike solitaire. No ads, no accounts, no daily nags.
 All cards are drawn in code; nothing is borrowed from any other game.
 

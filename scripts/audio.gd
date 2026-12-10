@@ -255,6 +255,20 @@ func _build_sfx() -> void:
 	_kick(b, 0.63, 0.5)
 	_sfx.win = _to_wav(b)
 
+	b = _buf(0.45)  # ka-ching (Modern Edition)
+	_noise(b, 0, 0.05, 0.3, 70.0, rng, true)
+	_note(b, 0.04, 0.12, _midi_hz(96), 1, 0.22, 10.0)
+	_note(b, 0.1, 0.32, _midi_hz(100), 1, 0.22, 6.0, 0.0, 0.01)
+	_sfx.cash = _to_wav(b)
+
+	b = _buf(0.75)  # cheesy ad sting (Modern Edition)
+	var sting := [79, 84, 88, 91, 96]
+	for i in sting.size():
+		_note(b, i * 0.07, 0.12 if i < sting.size() - 1 else 0.4, _midi_hz(sting[i]), 0, 0.18,
+			6.0)
+	_note(b, 0.28, 0.4, _midi_hz(60), 3, 0.25, 4.0)
+	_sfx.jingle = _to_wav(b)
+
 
 # ------------------------------------------------------------------ music
 
