@@ -1,4 +1,6 @@
 extends Node2D
+
+const CardArt = preload("res://scripts/card_art.gd")
 ## Lives inside a SubViewport that is never cleared, so every frame's card
 ## stays on screen and the bouncing cards leave trails behind them.
 

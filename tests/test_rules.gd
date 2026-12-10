@@ -1,4 +1,6 @@
 extends SceneTree
+
+const Klondike = preload("res://scripts/klondike.gd")
 func _init():
 	var fails := 0
 	var g := Klondike.new()

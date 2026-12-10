@@ -1,5 +1,6 @@
-class_name CardArt
 extends RefCounted
+
+const Klondike = preload("res://scripts/klondike.gd")
 ## All card artwork is drawn procedurally here (no image assets).
 
 const RED := Color(0.78, 0.07, 0.15)

@@ -1,4 +1,8 @@
 extends Node2D
+
+const Klondike = preload("res://scripts/klondike.gd")
+const CardArt = preload("res://scripts/card_art.gd")
+const CardNode = preload("res://scripts/card_node.gd")
 ## Soli: table, input, menus, the Rewind Ribbon and the win cascade.
 
 const SETTINGS_PATH := "user://settings.cfg"

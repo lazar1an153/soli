@@ -1,5 +1,6 @@
-class_name CardNode
 extends Node2D
+
+const CardArt = preload("res://scripts/card_art.gd")
 ## One visible card. Position is its top-left corner.
 
 var card := 0

@@ -1,4 +1,3 @@
-class_name Klondike
 extends RefCounted
 ## Pure game rules for Klondike. No nodes, no drawing: easy to test.
 ##
@@ -249,7 +248,7 @@ func autofinish_plan() -> Array:
 		for c in piles[t]:
 			if not is_face_up(c):
 				return []
-	var sim := Klondike.new()
+	var sim = get_script().new()
 	sim.draw_count = draw_count
 	sim.scoring = scoring
 	sim.restore(snapshot())
@@ -258,7 +257,7 @@ func autofinish_plan() -> Array:
 	while not sim.is_won():
 		var moved := false
 		for pile in [WASTE] + range(TABLEAU_FIRST, PILE_COUNT):
-			var f := sim.foundation_for(pile)
+			var f: int = sim.foundation_for(pile)
 			if f >= 0:
 				sim.move(pile, sim.piles[pile].size() - 1, f)
 				plan.append([pile, f])
