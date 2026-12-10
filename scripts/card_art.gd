@@ -1,7 +1,11 @@
 extends RefCounted
 
 const Klondike = preload("res://scripts/klondike.gd")
+const PixelArt = preload("res://scripts/pixel_art.gd")
 ## All card artwork is drawn procedurally here (no image assets).
+
+## True while the 16-bit Deluxe look is on; cards then come from PixelArt.
+static var pixel := false
 
 const RED := Color(0.78, 0.07, 0.15)
 const BLACK := Color(0.1, 0.1, 0.12)
@@ -115,6 +119,9 @@ static func _text(ci: CanvasItem, pos: Vector2, text: String, size: int, col: Co
 
 
 static func draw_shadow(ci: CanvasItem, r: Rect2) -> void:
+	if pixel:
+		PixelArt.draw_shadow(ci, r)
+		return
 	var rad := int(r.size.x * 0.07)
 	ci.draw_style_box(_box(Color(0, 0, 0, 0.22), Color(0, 0, 0, 0), rad, 0),
 		Rect2(r.position + Vector2(1.5, 2.5), r.size))
@@ -122,6 +129,9 @@ static func draw_shadow(ci: CanvasItem, r: Rect2) -> void:
 
 static func draw_card(ci: CanvasItem, r: Rect2, card: int, up: bool, back := 0,
 		glow := Color(0, 0, 0, 0)) -> void:
+	if pixel:
+		PixelArt.draw_card(ci, r, card, up, BACKS[clampi(back, 0, BACKS.size() - 1)])
+		return
 	var w := r.size.x
 	var rad := int(w * 0.07)
 	if up:

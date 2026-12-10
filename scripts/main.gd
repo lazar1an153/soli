@@ -4,6 +4,7 @@ const Klondike = preload("res://scripts/klondike.gd")
 const CardArt = preload("res://scripts/card_art.gd")
 const CardNode = preload("res://scripts/card_node.gd")
 const Audio = preload("res://scripts/audio.gd")
+const PixelArt = preload("res://scripts/pixel_art.gd")
 ## Soli: table, input, menus, the Rewind Ribbon and the win cascade.
 
 const SETTINGS_PATH := "user://settings.cfg"
@@ -15,7 +16,10 @@ enum { M_NEW, M_RESTART, M_CHOOSE, M_UNDO, M_REDO, M_QUIT,
 	M_DRAW1 = 10, M_DRAW3, M_STANDARD, M_VEGAS, M_NOSCORE, M_TIMER, M_AUTOFINISH,
 	M_SFX, M_MUSIC, M_NEXT_TUNE,
 	M_BACK0 = 20,
-	M_HOWTO = 30, M_ABOUT }
+	M_HOWTO = 30, M_ABOUT,
+	M_LOOK0 = 40 }
+
+const LOOKS := ["Classic Look", "16-bit Deluxe Look"]
 
 var game := Klondike.new()
 var history: Array = []       # one snapshot per action: the Rewind Ribbon
@@ -35,6 +39,14 @@ var opt_back := 0
 var opt_sfx := true
 var opt_music := true
 var opt_tune := 0
+var opt_look := 1             # 0 classic, 1 16-bit Deluxe (pixel art)
+
+# sizes that change with the look; ui_k scales classic pixel distances down
+# to the pixel look's 3x-smaller logical resolution
+var top_h := TOP_H
+var bottom_h := BOTTOM_H
+var ui_k := 1.0
+var felt_tex: Texture2D
 
 var audio: Node
 
@@ -66,6 +78,12 @@ var trail_sprite: Sprite2D
 
 # ui
 var ui_root: Control
+var top_panel: PanelContainer
+var bottom_panel: PanelContainer
+var status_box: HBoxContainer
+var win_margin: MarginContainer
+var classic_theme: Theme
+var pixel_theme: Theme
 var game_menu: PopupMenu
 var options_menu: PopupMenu
 var back_menu: PopupMenu
@@ -100,7 +118,7 @@ func _ready() -> void:
 	_build_trail()
 	_build_ui()
 	get_viewport().size_changed.connect(_layout)
-	_layout()
+	_apply_look()
 	new_game()
 
 
@@ -196,11 +214,11 @@ func _run_autofinish(plan: Array) -> void:
 
 func _layout() -> void:
 	var vs := get_viewport_rect().size
-	var top := TOP_H + 14.0
-	floor_y = vs.y - BOTTOM_H
-	var by_w := (vs.x - 40.0) / (7.0 + 6.0 * 0.16)
-	var by_h := (floor_y - top - 10.0) / (1.4 * 3.6)
-	var cw := clampf(minf(by_w, by_h), 40.0, 170.0)
+	var top := top_h + roundf(14.0 * ui_k)
+	floor_y = vs.y - bottom_h
+	var by_w := (vs.x - 40.0 * ui_k) / (7.0 + 6.0 * 0.16)
+	var by_h := (floor_y - top - 10.0 * ui_k) / (1.4 * 3.6)
+	var cw := clampf(minf(by_w, by_h), 40.0 * ui_k, 170.0)
 	card_size = Vector2(roundf(cw), roundf(cw * 1.4))
 	gap = roundf(cw * 0.16)
 	var total := 7.0 * card_size.x + 6.0 * gap
@@ -218,6 +236,11 @@ func _layout() -> void:
 		n.size = card_size
 	if trail_vp:
 		trail_vp.size = Vector2i(vs)
+	if CardArt.pixel:
+		felt_tex = ImageTexture.create_from_image(
+			PixelArt.felt_image(int(vs.x), int(vs.y), int(top_h), int(bottom_h)))
+	else:
+		felt_tex = null
 	queue_redraw()
 	if not game.piles.is_empty():
 		_sync(false)
@@ -260,7 +283,7 @@ func _fan_offsets(t: int) -> Array:
 			nu += 1
 		else:
 			nd += 1
-	var room: float = floor_y - 8.0 - (pile_pos[t] as Vector2).y - card_size.y
+	var room: float = floor_y - 8.0 * ui_k - (pile_pos[t] as Vector2).y - card_size.y
 	var need := nd * down + nu * up
 	if need > room and need > 0.0:
 		var k := room / need
@@ -312,6 +335,9 @@ func _pile_of(card: int) -> int:
 
 
 func _draw() -> void:
+	if CardArt.pixel:
+		_draw_pixel_table()
+		return
 	var line := Color(1, 1, 1, 0.28)
 	var rad := int(card_size.x * 0.07)
 	var slot := CardArt._box(Color(0, 0, 0, 0.12), line, rad, 2)
@@ -335,6 +361,19 @@ func _draw() -> void:
 				HORIZONTAL_ALIGNMENT_CENTER, card_size.x, fs, line)
 
 
+func _draw_pixel_table() -> void:
+	if felt_tex:
+		draw_texture(felt_tex, Vector2.ZERO)
+	var size := Vector2i(card_size)
+	for p in Klondike.PILE_COUNT:
+		if p == Klondike.WASTE or Klondike.is_tableau(p):
+			continue
+		var kind := 0
+		if p == Klondike.STOCK:
+			kind = 1 if game.can_recycle() or game.piles[Klondike.WASTE].is_empty() else 2
+		draw_texture(PixelArt.slot_texture(kind, size), (pile_pos[p] as Vector2).round())
+
+
 # ------------------------------------------------------------------- input
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -351,7 +390,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				_commit()
 	elif event is InputEventMouseMotion and not drag_nodes.is_empty():
 		var pos: Vector2 = event.position
-		if pos.distance_to(press_pos) > 4.0:
+		if pos.distance_to(press_pos) > maxf(2.0, 4.0 * ui_k):
 			drag_moved = true
 		for i in drag_nodes.size():
 			drag_nodes[i].position = pos - drag_grab + drag_offsets[i]
@@ -622,11 +661,14 @@ func _build_ui() -> void:
 	ui_root = Control.new()
 	ui_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ui_root.theme = _make_theme()
+	classic_theme = _make_theme()
+	pixel_theme = PixelArt.theme()
+	ui_root.theme = classic_theme
 	layer.add_child(ui_root)
 
 	# --- top bar with classic menus
 	var top := PanelContainer.new()
+	top_panel = top
 	top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	top.offset_bottom = TOP_H
 	ui_root.add_child(top)
@@ -663,6 +705,9 @@ func _build_ui() -> void:
 	back_menu.id_pressed.connect(_on_menu)
 	om.add_separator()
 	om.add_submenu_node_item("Card Back", back_menu)
+	om.add_separator()
+	for i in LOOKS.size():
+		om.add_radio_check_item(LOOKS[i], M_LOOK0 + i)
 	var hm := _menu(hb, "Help")
 	help_menu = hm
 	hm.add_item("How to Play", M_HOWTO)
@@ -678,6 +723,7 @@ func _build_ui() -> void:
 
 	# --- bottom: Rewind Ribbon + status bar
 	var bottom := PanelContainer.new()
+	bottom_panel = bottom
 	bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	bottom.offset_top = -BOTTOM_H
 	ui_root.add_child(bottom)
@@ -705,6 +751,7 @@ func _build_ui() -> void:
 	ribbon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	rb.add_child(ribbon_label)
 	var sb := HBoxContainer.new()
+	status_box = sb
 	sb.add_theme_constant_override("separation", 24)
 	vb.add_child(sb)
 	score_label = Label.new()
@@ -726,6 +773,7 @@ func _build_ui() -> void:
 	win_panel.visible = false
 	ui_root.add_child(win_panel)
 	var wm := MarginContainer.new()
+	win_margin = wm
 	for side in ["left", "right", "top", "bottom"]:
 		wm.add_theme_constant_override("margin_" + side, 18)
 	wm.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -753,6 +801,59 @@ func _build_ui() -> void:
 	deal_dialog.confirmed.connect(func(): new_game(int(deal_spin.value)))
 	layer.add_child(deal_dialog)
 	_refresh_menu_checks()
+
+
+## Switch between the classic smooth look and the 16-bit Deluxe pixel look.
+## The pixel look renders the whole window at a small logical resolution and
+## scales it up by a whole number, so every pixel stays square and crisp.
+func _apply_look() -> void:
+	var px := opt_look == 1
+	CardArt.pixel = px
+	var root := get_tree().root
+	if px:
+		root.content_scale_size = PixelArt.BASE
+		root.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
+		root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
+		root.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_INTEGER
+		root.canvas_item_default_texture_filter = \
+			Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+	else:
+		root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+		root.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_FRACTIONAL
+		root.canvas_item_default_texture_filter = \
+			Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR
+	root.snap_2d_transforms_to_pixel = px
+	root.snap_2d_vertices_to_pixel = px
+	root.theme = pixel_theme if px else null
+	ui_root.theme = pixel_theme if px else classic_theme
+	# dialogs sit outside ui_root, so they need the theme handed to them
+	help_dialog.theme = pixel_theme if px else null
+	deal_dialog.theme = pixel_theme if px else null
+	ui_k = 1.0 / 3.0 if px else 1.0
+	top_h = 14.0 if px else TOP_H
+	bottom_h = 22.0 if px else BOTTOM_H
+	top_panel.offset_bottom = top_h
+	bottom_panel.offset_top = -bottom_h
+	ribbon_label.custom_minimum_size.x = roundf(210.0 * ui_k)
+	status_box.add_theme_constant_override("separation", roundi(24.0 * ui_k))
+	win_label.add_theme_font_size_override("font_size", 16 if px else 20)
+	for side in ["left", "right", "top", "bottom"]:
+		win_margin.add_theme_constant_override("margin_" + side, roundi(18.0 * ui_k))
+	_refresh_labels(ui_root)
+	_layout()
+	for n in cards:
+		n.queue_redraw()
+
+
+## Labels keep their old measured size after a theme swap; nudge each one.
+func _refresh_labels(node: Node) -> void:
+	for c in node.get_children():
+		if c is Label:
+			var l := c as Label
+			var t := l.text
+			l.text = t + " "
+			l.text = t
+		_refresh_labels(c)
 
 
 func _menu(parent: Control, text: String) -> PopupMenu:
@@ -803,6 +904,7 @@ func _on_menu(id: int) -> void:
 			new_game(game.deal_number)
 		M_CHOOSE:
 			deal_spin.value = game.deal_number
+			deal_dialog.reset_size()
 			deal_dialog.popup_centered()
 		M_UNDO:
 			undo()
@@ -843,6 +945,9 @@ func _on_menu(id: int) -> void:
 		M_ABOUT:
 			_show_help(ABOUT % _stat("won"))
 		_:
+			if id >= M_LOOK0 and id < M_LOOK0 + LOOKS.size():
+				opt_look = id - M_LOOK0
+				_apply_look()
 			if id >= M_BACK0 and id < M_BACK0 + CardArt.BACKS.size():
 				opt_back = id - M_BACK0
 				_sync(false)
@@ -865,6 +970,7 @@ func _flash(text: String) -> void:
 
 func _show_help(text: String) -> void:
 	help_dialog.dialog_text = text
+	help_dialog.reset_size()
 	help_dialog.popup_centered()
 
 
@@ -881,6 +987,8 @@ func _refresh_menu_checks() -> void:
 	om.set_item_checked(om.get_item_index(M_MUSIC), opt_music)
 	for i in CardArt.BACKS.size():
 		back_menu.set_item_checked(i, opt_back == i)
+	for i in LOOKS.size():
+		om.set_item_checked(om.get_item_index(M_LOOK0 + i), opt_look == i)
 
 
 func _update_ui() -> void:
@@ -926,6 +1034,7 @@ func _load_settings() -> void:
 	opt_sfx = bool(cf.get_value("options", "sfx", true))
 	opt_music = bool(cf.get_value("options", "music", true))
 	opt_tune = clampi(int(cf.get_value("options", "tune", 0)), 0, Audio.TUNES.size() - 1)
+	opt_look = clampi(int(cf.get_value("options", "look", 1)), 0, LOOKS.size() - 1)
 
 
 func _save_settings() -> void:
@@ -939,6 +1048,7 @@ func _save_settings() -> void:
 	cf.set_value("options", "sfx", opt_sfx)
 	cf.set_value("options", "music", opt_music)
 	cf.set_value("options", "tune", opt_tune)
+	cf.set_value("options", "look", opt_look)
 	cf.save(SETTINGS_PATH)
 
 
@@ -972,7 +1082,7 @@ Ctrl+Z / Ctrl+Y or the Left / Right arrow keys step one notch.
 Keys: F2 new game, Space turns the deck, M music on/off.
 Pick a different tune with Options > Next Tune."""
 
-const ABOUT := """Soli 1.0
+const ABOUT := """Soli 1.1
 Classic Klondike solitaire. No ads, no accounts, no daily nags.
 All cards are drawn in code; nothing is borrowed from any other game.
 
