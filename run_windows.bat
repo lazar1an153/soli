@@ -6,4 +6,4 @@ set GODOT=
 if exist "Godot_v4.7.2-stable_win64.exe" set GODOT=Godot_v4.7.2-stable_win64.exe
 if "%GODOT%"=="" if exist "tools\godot\Godot_v4.7.2-stable_win64.exe" set GODOT=tools\godot\Godot_v4.7.2-stable_win64.exe
 if "%GODOT%"=="" set GODOT=godot
-start "" "%GODOT%" --path "%~dp0"
+start "" "%GODOT%" --path .
