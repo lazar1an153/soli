@@ -30,19 +30,19 @@ Godot editor and press F5.
 
 The **Options** menu has Draw One / Draw Three, Standard / Vegas / No scoring,
 a timer toggle, auto-finish, four card backs, and a choice of look: Classic
-or 16-bit Deluxe. Settings are remembered.
+or 16-bit Deluxe (the default). Settings are remembered.
 Draw and scoring changes apply from the next deal (immediately if you haven't
 moved yet). The timer pauses when the window loses focus.
 
 ## 16-bit Deluxe look
 
-`Options > 16-bit Deluxe Look` switches the whole game to pixel art: cream
+Soli uses the 16-bit Deluxe pixel art look by default: cream
 cards with gold-framed court cards, a dithered felt with wooden rails, a
 pixel font and a matching wood-and-gold skin for the menus, dialogs and the
 Rewind Ribbon. The game is drawn at 426x286 and scaled up by a whole number
 (3x in the default window), so every pixel stays square and sharp at any window
 size. Like everything else, the art is built in code (`scripts/pixel_art.gd`);
-there are no image files. `Options > Classic Look` switches back.
+there are no image files. `Options > Classic Look` switches to the original smooth look.
 
 ![Soli in the 16-bit Deluxe look](docs/screenshot-deluxe.png)
 

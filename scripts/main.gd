@@ -39,7 +39,7 @@ var opt_back := 0
 var opt_sfx := true
 var opt_music := true
 var opt_tune := 0
-var opt_look := 0             # 0 classic, 1 16-bit Deluxe (pixel art)
+var opt_look := 1             # 0 classic, 1 16-bit Deluxe (pixel art)
 
 # sizes that change with the look; ui_k scales classic pixel distances down
 # to the pixel look's 3x-smaller logical resolution
@@ -1034,7 +1034,7 @@ func _load_settings() -> void:
 	opt_sfx = bool(cf.get_value("options", "sfx", true))
 	opt_music = bool(cf.get_value("options", "music", true))
 	opt_tune = clampi(int(cf.get_value("options", "tune", 0)), 0, Audio.TUNES.size() - 1)
-	opt_look = clampi(int(cf.get_value("options", "look", 0)), 0, LOOKS.size() - 1)
+	opt_look = clampi(int(cf.get_value("options", "look", 1)), 0, LOOKS.size() - 1)
 
 
 func _save_settings() -> void:
@@ -1082,7 +1082,7 @@ Ctrl+Z / Ctrl+Y or the Left / Right arrow keys step one notch.
 Keys: F2 new game, Space turns the deck, M music on/off.
 Pick a different tune with Options > Next Tune."""
 
-const ABOUT := """Soli 1.0
+const ABOUT := """Soli 1.1
 Classic Klondike solitaire. No ads, no accounts, no daily nags.
 All cards are drawn in code; nothing is borrowed from any other game.
 
