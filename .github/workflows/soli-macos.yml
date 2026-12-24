@@ -1,0 +1,78 @@
+name: Soli for Mac
+
+on:
+  pull_request:
+    paths: ["**", "!mahjong/**", "!.github/workflows/mahjong-macos.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GODOT: 4.7.2
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot and its macOS template
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/$GODOT-stable"
+          mkdir "$RUNNER_TEMP/godot" && cd "$RUNNER_TEMP/godot"
+          curl -fsSLO "$base/Godot_v$GODOT-stable_linux.x86_64.zip"
+          curl -fsSLO "$base/Godot_v$GODOT-stable_export_templates.tpz"
+          curl -fsSL "$base/SHA512-SUMS.txt" | sha512sum -c --ignore-missing
+          unzip -q Godot_*.zip
+          sudo mv "Godot_v$GODOT-stable_linux.x86_64" /usr/local/bin/godot
+          dir="$HOME/.local/share/godot/export_templates/$GODOT.stable"
+          mkdir -p "$dir"
+          unzip -qj Godot_*.tpz templates/macos.zip templates/version.txt -d "$dir"
+      - name: Rule tests
+        run: |
+          godot --headless --path . --import
+          godot --headless --path . -s res://tests/test_rules.gd
+      - name: Export
+        run: |
+          mkdir -p builds/macos
+          godot --headless --path . --export-release macOS builds/macos/Soli.zip
+          sha256sum builds/macos/*.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Soli-mac
+          path: builds/macos/*.zip
+
+  play:
+    needs: build
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Soli-mac
+      - name: Unpack and inspect
+        run: |
+          sw_vers; uname -m
+          ditto -xk "Soli.zip" .
+          codesign --verify --deep --strict --verbose=2 "Soli.app"
+          lipo -info "Soli.app/Contents/MacOS/Soli"
+      - name: Play the packaged app
+        run: |
+          mkdir shots
+          perl -e 'alarm 300; exec @ARGV' "Soli.app/Contents/MacOS/Soli" -- --smoke-test --out="$PWD/shots"
+          mkdir shots/retina
+          perl -e 'alarm 300; exec @ARGV' "Soli.app/Contents/MacOS/Soli" -- --smoke-test --retina --out="$PWD/shots/retina"
+      - name: Open it the normal way
+        run: |
+          open "Soli.app"
+          sleep 15
+          pgrep -fl "Soli.app/Contents/MacOS"
+          screencapture -x shots/desktop.png || true
+          osascript -e 'tell application "System Events" to get name of menu bar items of menu bar 1 of process "Soli"' || true
+          pkill -f "Soli.app/Contents/MacOS"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots-macos-15
+          path: shots

@@ -12,6 +12,9 @@ const SETTINGS_PATH := "user://settings.cfg"
 const TOP_H := 34.0
 const BOTTOM_H := 66.0
 const ANIM := 0.14
+const WINDOW_SIZE := Vector2(1280, 860)
+const MIN_WINDOW := Vector2(640, 430)
+const TITLE_BAR := 32.0
 
 enum { M_NEW, M_RESTART, M_CHOOSE, M_UNDO, M_REDO, M_QUIT,
 	M_DRAW1 = 10, M_DRAW3, M_STANDARD, M_VEGAS, M_NOSCORE, M_TIMER, M_AUTOFINISH,
@@ -48,6 +51,7 @@ var opt_look := 1             # 0 classic, 1 16-bit Deluxe (pixel art)
 var top_h := TOP_H
 var bottom_h := BOTTOM_H
 var ui_k := 1.0
+var screen_k := 1.0           # screen pixels per point: 2 on a Retina Mac, else 1
 var felt_tex: Texture2D
 
 var audio: Node
@@ -109,6 +113,8 @@ var msg_timer := 0.0
 func _ready() -> void:
 	randomize()
 	_load_settings()
+	if _is_mac() or _pretend_retina():
+		_fit_window()
 	audio = Audio.new()
 	audio.sfx_enabled = opt_sfx
 	audio.tune_index = opt_tune
@@ -126,6 +132,37 @@ func _ready() -> void:
 	_deal_paid = true  # the launch ad covers the first deal
 	new_game()
 	modern.launch()
+	if OS.get_cmdline_user_args().has("--smoke-test"):
+		add_child(preload("res://scripts/smoke_test.gd").new())
+
+
+func _is_mac() -> bool:
+	return OS.get_name() == "macOS"
+
+
+## For checking the Retina sizes on a machine without a Retina display.
+func _pretend_retina() -> bool:
+	return OS.get_cmdline_user_args().has("--retina")
+
+
+func _screen_scale() -> float:
+	return 2.0 if _pretend_retina() else DisplayServer.screen_get_scale(get_window().current_screen)
+
+
+## macOS counts window sizes in screen pixels, so on a Retina display the
+## window and the classic look would come out at half size without this.
+func _fit_window() -> void:
+	var w := get_window()
+	screen_k = _screen_scale()
+	w.min_size = Vector2i(MIN_WINDOW * screen_k)
+	var area := DisplayServer.screen_get_usable_rect(w.current_screen)
+	var bar := int(TITLE_BAR * screen_k)
+	w.size = Vector2i(WINDOW_SIZE * screen_k).min(area.size - Vector2i(0, bar))
+	w.position = area.position + (area.size - Vector2i(0, bar) - w.size) / 2 + Vector2i(0, bar)
+	w.dpi_changed.connect(func():
+		screen_k = _screen_scale()
+		w.min_size = Vector2i(MIN_WINDOW * screen_k)
+		_apply_look())
 
 
 # ---------------------------------------------------------------- game flow
@@ -250,8 +287,7 @@ func _layout() -> void:
 		pile_pos[Klondike.TABLEAU_FIRST + t] = Vector2(col.call(t), ty)
 	for n in cards:
 		n.size = card_size
-	if trail_vp:
-		trail_vp.size = Vector2i(vs)
+	_size_trail()
 	if CardArt.pixel:
 		felt_tex = ImageTexture.create_from_image(
 			PixelArt.felt_image(int(vs.x), int(vs.y), int(top_h), int(bottom_h)))
@@ -416,14 +452,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		match event.keycode:
 			KEY_F2:
 				new_game()
+			KEY_N:
+				if _is_mac() and event.meta_pressed:
+					new_game()
 			KEY_Z:
-				if event.ctrl_pressed:
+				if event.is_command_or_control_pressed():
 					if event.shift_pressed:
 						redo()
 					else:
 						undo()
 			KEY_Y:
-				if event.ctrl_pressed:
+				if event.is_command_or_control_pressed():
 					redo()
 			KEY_LEFT:
 				undo()
@@ -595,6 +634,18 @@ func _build_trail() -> void:
 	add_child(trail_sprite)
 
 
+## The trails are drawn at full screen resolution, whatever the scale.
+func _size_trail() -> void:
+	if not trail_vp:
+		return
+	var vs := get_viewport_rect().size
+	var k := get_window().content_scale_factor
+	trail_vp.size = Vector2i(vs * k)
+	trail_vp.size_2d_override = Vector2i(vs)
+	trail_vp.size_2d_override_stretch = true
+	trail_sprite.scale = Vector2.ONE / k
+
+
 func _start_celebration() -> void:
 	celebrating = true
 	timer_running = false
@@ -622,7 +673,7 @@ func _start_celebration() -> void:
 			bounce_queue.append(game.piles[f][rank - 1])
 	bouncer = -1
 	b_accum = 0.0
-	trail_vp.size = Vector2i(get_viewport_rect().size)
+	_size_trail()
 	trail_vp.render_target_clear_mode = SubViewport.CLEAR_MODE_ONCE
 	trail_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	trail_painter.back_style = opt_back
@@ -695,14 +746,15 @@ func _build_ui() -> void:
 	top.add_child(hb)
 	var gm := _menu(hb, "Game")
 	game_menu = gm
-	gm.add_item("New Game", M_NEW, KEY_F2)
+	gm.add_item("New Game", M_NEW, (KEY_MASK_META | KEY_N) if _is_mac() else KEY_F2)
 	gm.add_item("Restart This Deal", M_RESTART)
 	gm.add_item("Choose Deal Number...", M_CHOOSE)
 	gm.add_separator()
-	gm.add_item("Undo", M_UNDO, KEY_MASK_CTRL | KEY_Z)
-	gm.add_item("Redo", M_REDO, KEY_MASK_CTRL | KEY_Y)
+	gm.add_item("Undo", M_UNDO, KEY_MASK_CMD_OR_CTRL | KEY_Z)
+	gm.add_item("Redo", M_REDO, (KEY_MASK_META | KEY_MASK_SHIFT | KEY_Z) if _is_mac()
+		else (KEY_MASK_CTRL | KEY_Y))
 	gm.add_separator()
-	gm.add_item("Exit", M_QUIT)
+	gm.add_item("Quit Soli" if _is_mac() else "Exit", M_QUIT)
 	var om := _menu(hb, "Options")
 	options_menu = om
 	om.add_radio_check_item("Draw One", M_DRAW1)
@@ -840,12 +892,14 @@ func _apply_look() -> void:
 	var root := get_tree().root
 	if px:
 		root.content_scale_size = PixelArt.BASE
+		root.content_scale_factor = 1.0  # already scaled up by whole pixels
 		root.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
 		root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 		root.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_INTEGER
 		root.canvas_item_default_texture_filter = \
 			Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
 	else:
+		root.content_scale_factor = screen_k
 		root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 		root.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_FRACTIONAL
 		root.canvas_item_default_texture_filter = \
@@ -869,6 +923,7 @@ func _apply_look() -> void:
 	for side in ["left", "right", "top", "bottom"]:
 		win_margin.add_theme_constant_override("margin_" + side, roundi(18.0 * ui_k))
 	_refresh_labels(ui_root)
+	_refresh_labels(deal_dialog)
 	_layout()
 	for n in cards:
 		n.queue_redraw()
@@ -972,7 +1027,7 @@ func _on_menu(id: int) -> void:
 			if opt_autofinish and not celebrating:
 				_check_end()
 		M_HOWTO:
-			_show_help(HOW_TO)
+			_show_help(_how_to())
 		M_ABOUT:
 			_show_help(ABOUT % _stat("won"))
 		_:
@@ -991,7 +1046,7 @@ func _next_deal_note() -> void:
 	if game.moves == 0:
 		new_game(game.deal_number)
 	else:
-		_flash("Takes effect on the next deal (F2)")
+		_flash("Takes effect on the next deal (%s)" % ("Cmd+N" if _is_mac() else "F2"))
 
 
 func _flash(text: String) -> void:
@@ -1000,6 +1055,7 @@ func _flash(text: String) -> void:
 
 
 func _show_help(text: String) -> void:
+	help_dialog.dialog_text = ""  # measured afresh, in case the look has changed
 	help_dialog.dialog_text = text
 	help_dialog.reset_size()
 	help_dialog.popup_centered()
@@ -1111,6 +1167,15 @@ func _record_win() -> void:
 	cf.save(SETTINGS_PATH)
 
 
+## The instructions, with this computer's own shortcuts.
+func _how_to() -> String:
+	if not _is_mac():
+		return HOW_TO
+	return HOW_TO.replace("Ctrl+Z / Ctrl+Y", "Cmd+Z / Shift+Cmd+Z") \
+		.replace("Right-click anywhere", "Right-click (or two-finger click) anywhere") \
+		.replace("F2 new game", "Cmd+N new game")
+
+
 const HOW_TO := """Build four foundation piles up by suit, Ace to King.
 
 - Drag cards between the seven columns, building down in alternating colours.
@@ -1128,7 +1193,7 @@ Ctrl+Z / Ctrl+Y or the Left / Right arrow keys step one notch.
 Keys: F2 new game, Space turns the deck, M music on/off.
 Pick a different tune with Options > Next Tune."""
 
-const ABOUT := """Soli 1.2
+const ABOUT := """Soli 1.3
 Classic Klondike solitaire. No ads, no accounts, no daily nags.
 All cards are drawn in code; nothing is borrowed from any other game.
 

@@ -3,7 +3,7 @@
 Classic Klondike solitaire, the way it used to be: one window, a green felt,
 a deck of cards. No ads, no accounts, no daily challenges, no "rate us", no
 nagging timers. Built with **Godot 4.7.2** (GDScript, Compatibility renderer),
-so it runs the same on Windows and Linux, including older GPUs and integrated
+so it runs the same on Windows, Linux and Mac, including older GPUs and integrated
 graphics.
 
 ![Soli](docs/screenshot.png)
@@ -16,7 +16,14 @@ Godot editor and press F5.
 
 **Linux:** `GODOT=/path/to/Godot_v4.7.2-stable_linux.x86_64 ./run_linux.sh`
 
+**Mac:** unzip `Soli.zip` (see below for building it), drag **Soli** to
+Applications and open it. It isn't notarized by Apple, so if macOS blocks it the
+first time, go to **System Settings > Privacy & Security** and click **Open
+Anyway**. The app runs on Apple silicon and Intel.
+
 ### Controls
+
+On a Mac, use Cmd+N for a new game, Cmd+Z to undo and Shift+Cmd+Z to redo.
 
 | Action | How |
 | --- | --- |
@@ -86,12 +93,13 @@ failed successfully". Turn the option off and the clean game is back.
 ## Build standalone executables
 
 `export_presets.cfg` has **Windows Desktop** and **Linux** presets that embed
-the game data into a single file. Install the 4.7.2 export templates once
+the game data into a single file, and a **macOS** preset that makes a zipped app. Install the 4.7.2 export templates once
 (Editor > Manage Export Templates), then:
 
 ```
 godot --headless --path . --export-release "Windows Desktop" builds/windows/Soli.exe
 godot --headless --path . --export-release "Linux" builds/linux/Soli.x86_64
+godot --headless --path . --export-release "macOS" builds/macos/Soli.zip
 ```
 
 ## Tests
@@ -100,6 +108,13 @@ The rules live in `scripts/klondike.gd` with no scene dependencies:
 
 ```
 godot --headless --path . -s res://tests/test_rules.gd
+```
+
+The packaged game can also play itself through a short check, which GitHub runs
+on an Apple silicon Mac for each pull request (it saves over your settings):
+
+```
+Soli.app/Contents/MacOS/Soli -- --smoke-test --out=/some/folder
 ```
 
 ## Art
