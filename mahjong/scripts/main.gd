@@ -423,7 +423,6 @@ func _on_tile_clicked(i: int) -> void:
 			return
 		# Not a match: say so, and carry on from the tile just clicked.
 		play("wrong", -3.0)
-		board.shake(a)
 		_select(i)
 
 
