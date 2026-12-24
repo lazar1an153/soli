@@ -50,10 +50,11 @@ it many times carelessly and reporting how often that works.
 In every variant a match scores 100 points times the combo. The combo grows
 while matches come within five seconds of each other.
 
-## Styles
+## Themes
 
 Classic, Garden, Ocean, Blossom, Bakery and Midnight, each with its own tiles
-and background. Blast moves to the next style every level unless told not to.
+and background. Pick one for Blast in its New Game window, and
+one for the other modes in Options. Blast keeps its own.
 
 ## When victory is assured
 

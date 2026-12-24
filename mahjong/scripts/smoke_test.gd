@@ -120,6 +120,7 @@ func _run() -> void:
 	check(main.records.stat(4, "level") == 4, "winning Blast level 3 opens level 4")
 	main.records._bump(4, "level", 27)
 	main.records.set_setting("last", [4, "turtle", 0])
+	main.records.set_setting("blast_theme", "Ocean")
 	main.show_new_game()
 	await shot("9_blast_levels")
 	main.close_overlay()
@@ -141,6 +142,9 @@ func _run() -> void:
 	main.restart()
 	check(main.rules.tray.is_empty() and main.score == 0 and not main.over, "trying again starts the level over")
 
+	main.close_overlay()
+	main.show_options()
+	await shot("9_blast_options")
 	# Near the end of a Blast level it offers to clear the rest, and does.
 	main.close_overlay()
 	await deal(4, "", 0, 2)
@@ -162,12 +166,19 @@ func _run() -> void:
 
 	# Every style, on a real board.
 	main.close_overlay()
-	for n in main.BLAST_STYLES.size():
+	for n in main.Board.STYLES.size():
+		var theme: String = main.Board.STYLES.keys()[n]
+		main.records.set_setting("blast_theme", theme)
 		await deal(4, "", 0, n + 4)
+		check(main.board.style == theme, "Blast level %d uses the chosen theme, %s" % [n + 4, theme])
 		for k in 3:
 			var h: Array = main.rules.hint(5)
 			click(h[0])
 		await shot("style_%d_%s" % [n, main.board.style])
+	await deal(4, "", 0, 9)
+	check(main.board.style == "Midnight", "and the next level keeps it")
+	await deal(0, "turtle", Rules.Level.EASY)
+	check(main.board.style == "Classic", "without changing the other modes")
 
 	check(main.records.stat(0, "won") == 1, "the win is on file")
 	check(main.records.quickest(0).size() == 4, "the quickest game is on file")

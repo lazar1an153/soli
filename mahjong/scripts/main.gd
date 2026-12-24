@@ -37,8 +37,6 @@ const HINTS := [-1, 5, 2, 0]
 const SHUFFLES := [-1, 2, 1, 0]
 const BLAST_HINTS := 5
 const BLAST_SHUFFLES := 3
-## In Blast every level brings the next of these styles, unless switched off.
-const BLAST_STYLES := ["Garden", "Ocean", "Classic", "Blossom", "Bakery", "Midnight"]
 const CALLOUTS := {3: "Nice!", 5: "Great!", 8: "Excellent!", 12: "Amazing!", 16: "Incredible!", 20: "Unbelievable!"}
 const TUNE := [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]      # semitones, one step per combo
 enum Finish { AUTO, ASK, OFF }
@@ -99,7 +97,7 @@ func _ready() -> void:
 		records.path = "user://smoke_test.cfg"
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(records.path))
 	records.load_file()
-	# Before styles came along these two were counted without "From the style".
+	# Before styles came along these two were counted without "From the theme".
 	for k in [["backs", "style_back"], ["table", "style_table"]]:
 		if records.setting(k[1], -1) < 0:
 			var old: int = records.setting(k[0], 0)
@@ -1047,6 +1045,8 @@ func _blast_picker(body: Control, pick: Dictionary, refill: Callable) -> void:
 	var level := Layouts.blast_level(pick.number)
 	body.add_child(_about("Level %d is %s, %s, with %d tiles. Clear a level to open the next. Every fifth level is harder, and every tenth harder still. 5 hints, 3 shuffles and unlimited undo on each level. Every level can be won."
 		% [pick.number, Layouts.info(level.layout).name, Records.LEVELS[level.level].to_lower(), Layouts.slots(level.layout).size()]))
+	body.add_child(_section("THEME"))
+	body.add_child(_theme_picker(true, refill))
 	var high := records.stat(Rules.Variant_.BLAST, "score")
 	body.add_child(UI.row([UI.label("Your high score: %s" % Records.commas(high) if high else "No record here yet", 14, UI.MUTED), UI.spacer(),
 		UI.button("Cancel", close_overlay), UI.button("Play Level %d" % pick.number, func():
@@ -1090,25 +1090,21 @@ func _board_card(id: String, current: bool, chosen: Callable) -> Button:
 func show_options() -> void:
 	var rows := UI.column([_heading("Options")], 12)
 	rows.custom_minimum_size.x = 860
-	rows.add_child(_section("STYLE"))
-	rows.add_child(_choices(Board.STYLES.keys(), records.setting("style", 0), func(i):
-		records.set_setting("style", i)
-		records.set_setting("blast_style", 1 if rules and rules.variant == Rules.Variant_.BLAST else records.setting("blast_style", 0))
-		_apply_settings()
-		show_options()))
+	var blast: bool = rules != null and rules.variant == Rules.Variant_.BLAST
+	rows.add_child(_section("THEME FOR BLAST" if blast else "THEME FOR EVERY MODE EXCEPT BLAST"))
+	rows.add_child(_theme_picker(blast, show_options))
 	rows.add_child(_option("When victory is assured", "Kicks in only when no possible play can lose, or in Blast when it is sure to clear the rest. The clock keeps running while it does.",
 		["Finish for me", "Ask me first", "Let me play it out"], "finish", Finish.ASK))
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 28)
 	grid.add_theme_constant_override("v_separation", 12)
-	grid.add_child(_option("Style in Blast", "", ["A new one each level", "The one chosen above"], "blast_style", 0))
 	grid.add_child(_option("Match animation", "", ["Full", "Simple"], "effects", 0))
 	grid.add_child(_option("Fireworks", "", ["For new records", "For every win", "Never"], "fireworks", 0))
-	grid.add_child(_option("Tile faces", "For the Classic and Blossom styles.", ["Traditional", "With numbers and letters"], "labels", 0))
+	grid.add_child(_option("Tile faces", "For the Classic and Blossom themes.", ["Traditional", "With numbers and letters"], "labels", 0))
 	grid.add_child(_option("Blocked tiles", "", ["Shaded", "Same as the rest"], "shade", 0))
-	grid.add_child(_option("Tile backs", "", ["From the style"] + Board.BACKS.keys(), "style_back", 0))
-	grid.add_child(_option("Background", "", ["From the style"] + Board.TABLES.keys(), "style_table", 0))
+	grid.add_child(_option("Tile backs", "", ["From the theme"] + Board.BACKS.keys(), "style_back", 0))
+	grid.add_child(_option("Background", "", ["From the theme"] + Board.TABLES.keys(), "style_table", 0))
 	grid.add_child(_option("Sound", "", ["On", "Off"], "mute", 0))
 	rows.add_child(grid)
 	rows.add_child(_center(UI.button("Done", close_overlay, true)))
@@ -1135,10 +1131,37 @@ func _option(title: String, about: String, names: Array, key: String, fallback: 
 	return line
 
 
+## Blast remembers its own theme; the other modes share one.
+func _theme_name(blast: bool) -> String:
+	var name: String = records.setting("blast_theme", "Garden") if blast else Board.STYLES.keys()[records.setting("style", 0)]
+	return name if Board.STYLES.has(name) else "Classic"
+
+
+## The themes side by side, each with a few of its tiles.
+func _theme_picker(blast: bool, chosen: Callable) -> Control:
+	var h := UI.row([])
+	for name in Board.STYLES:
+		var b := UI.button(name, func():
+			if blast:
+				records.set_setting("blast_theme", name)
+			else:
+				records.set_setting("style", Board.STYLES.keys().find(name))
+			_apply_settings()
+			chosen.call())
+		b.icon = load("res://assets/styles/previews/%s.png" % name.to_lower())
+		b.expand_icon = true
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		b.toggle_mode = true
+		b.set_pressed_no_signal(name == _theme_name(blast))
+		b.custom_minimum_size = Vector2(0, 92)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(b)
+	return h
+
+
 func _apply_style() -> void:
-	var style: String = Board.STYLES.keys()[records.setting("style", 0)]
-	if rules and rules.variant == Rules.Variant_.BLAST and records.setting("blast_style", 0) == 0:
-		style = BLAST_STYLES[(rules.deal_number - 1) % BLAST_STYLES.size()]
+	var style := _theme_name(rules != null and rules.variant == Rules.Variant_.BLAST)
 	var want := [style, ([""] + Board.BACKS.keys())[records.setting("style_back", 0)],
 		([""] + Board.TABLES.keys())[records.setting("style_table", 0)]]
 	if want != _styled:
