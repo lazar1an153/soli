@@ -166,7 +166,7 @@ func _build_ui() -> void:
 	_finish_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_finish_button.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_finish_button.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_finish_button.offset_bottom = -50
+	_finish_button.offset_bottom = -9
 	_finish_button.visible = false
 	_root.add_child(_finish_button)
 
@@ -651,6 +651,7 @@ func _update_ui() -> void:
 	_buttons.hint.disabled = finishing or over or not _allowed(h, hints_used)
 	_buttons.shuffle.disabled = finishing or over or not _allowed(s, shuffles_used)
 	_finish_button.visible = assured and not finishing and not over
+	_status.visible = not _finish_button.visible      # they share the bottom line
 	_status.text = "Deal %d.  %s" % [rules.deal_number, _deal_difficulty()]
 
 
