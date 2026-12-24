@@ -13,6 +13,7 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.png"
 config/macos_native_icon="res://icon.png"
 run/low_processor_mode=true
+run/flush_stdout_on_print=true
 
 [display]
 

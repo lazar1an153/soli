@@ -20,7 +20,7 @@ func _ready() -> void:
 
 
 func check(cond: bool, what: String) -> void:
-	print("%s  %s" % ["ok  " if cond else "FAIL", what])
+	print("%s  %s  [%.0f s, frame %d]" % ["ok  " if cond else "FAIL", what, Time.get_ticks_msec() / 1000.0, Engine.get_frames_drawn()])
 	if not cond:
 		fails += 1
 
