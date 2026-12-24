@@ -2,6 +2,7 @@ extends Node
 ## A self-check of the packaged game: plays every variant through the real
 ## interface, takes screenshots, and exits with an error code on any problem.
 ##   "Soli Mahjong" -- --smoke-test --out=/some/folder
+## Add --short to stop after the first variant, for machines without a GPU.
 
 const Rules = preload("res://scripts/rules.gd")
 
@@ -67,7 +68,7 @@ func _check_picture() -> void:
 			var c := img.get_pixelv(Vector2i(at))
 			if c.get_luminance() > 0.7:
 				light += 1
-	var felt := img.get_pixelv(Vector2i(Vector2(40, 700) * scale))
+	var felt := img.get_pixelv(Vector2i(int(20 * scale), img.get_height() - int(50 * scale)))
 	check(light >= open * 0.8, "open tiles are drawn (%d of %d)" % [light, open])
 	check(felt.g > felt.r and felt.g > felt.b and felt.get_luminance() < 0.4, "the table is drawn (%s)" % felt)
 
@@ -101,6 +102,9 @@ func _run() -> void:
 				await shot("4_variant_%d" % v)
 		check(main.rules.is_won(), "%s is won by clicking" % main.Records.VARIANTS[v])
 		main.close_overlay()
+		if OS.get_cmdline_user_args().has("--short"):
+			main.quit_game(1 if fails else 0)
+			return
 	check(main.records.stat(0, "won") == 1, "the win is on file")
 	check(main.records.quickest(0).size() == 3, "the quickest game is on file")
 

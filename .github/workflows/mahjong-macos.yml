@@ -48,9 +48,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, macos-15-intel]
+        include:
+          - os: macos-15
+            extra: ""
+          # GitHub's Intel Macs draw in software at many seconds per frame, so
+          # they check the picture and one full game.
+          - os: macos-15-intel
+            extra: "--short"
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -61,10 +67,10 @@ jobs:
           ditto -xk "Soli Mahjong.zip" .
           codesign --verify --deep --strict --verbose=2 "Soli Mahjong.app"
           lipo -info "Soli Mahjong.app/Contents/MacOS/Soli Mahjong"
-      - name: Play every variant in the packaged app
+      - name: Play the packaged app
         run: |
           mkdir shots
-          perl -e 'alarm 420; exec @ARGV' "Soli Mahjong.app/Contents/MacOS/Soli Mahjong" -- --smoke-test --out="$PWD/shots"
+          perl -e 'alarm 720; exec @ARGV' "Soli Mahjong.app/Contents/MacOS/Soli Mahjong" -- --smoke-test --out="$PWD/shots" ${{ matrix.extra }}
       - name: Open it the normal way
         run: |
           open "Soli Mahjong.app"

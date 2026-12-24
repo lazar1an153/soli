@@ -112,10 +112,10 @@ func _fit_window() -> void:
 		scale = 2.0
 	w.content_scale_factor = scale
 	w.min_size = Vector2i(Vector2(960, 640) * scale)
-	if scale != 1.0:
-		var area := DisplayServer.screen_get_usable_rect(w.current_screen)
-		w.size = Vector2i(Vector2(1280, 820) * scale).min(area.size)
-		w.position = area.position + (area.size - w.size) / 2
+	var area := DisplayServer.screen_get_usable_rect(w.current_screen)
+	var room := area.size - Vector2i(0, int(32 * scale))      # leave space for the title bar
+	w.size = Vector2i(Vector2(1280, 820) * scale).min(room)
+	w.position = area.position + (area.size - w.size) / 2 + Vector2i(0, int(14 * scale))
 	w.dpi_changed.connect(func():
 		w.content_scale_factor = DisplayServer.screen_get_scale(w.current_screen)
 		w.min_size = Vector2i(Vector2(960, 640) * w.content_scale_factor))
