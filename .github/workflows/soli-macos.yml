@@ -33,6 +33,13 @@ jobs:
         run: |
           godot --headless --path . --import
           godot --headless --path . -s res://tests/test_rules.gd
+      # The Mac runner's screen is too small for this, so it uses a virtual one
+      # the size of a MacBook Air's.
+      - name: Play at Retina size
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0
+          mkdir "$RUNNER_TEMP/shots"
+          timeout 300 xvfb-run -a -s "-screen 0 2940x1912x24" godot --path . --audio-driver Dummy -- --smoke-test --retina --out="$RUNNER_TEMP/shots"
       - name: Export
         run: |
           mkdir -p builds/macos
@@ -61,8 +68,6 @@ jobs:
         run: |
           mkdir shots
           perl -e 'alarm 300; exec @ARGV' "Soli.app/Contents/MacOS/Soli" -- --smoke-test --out="$PWD/shots"
-          mkdir shots/retina
-          perl -e 'alarm 300; exec @ARGV' "Soli.app/Contents/MacOS/Soli" -- --smoke-test --retina --out="$PWD/shots/retina"
       - name: Open it the normal way
         run: |
           open "Soli.app"
