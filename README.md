@@ -8,6 +8,8 @@ graphics.
 
 ![Soli](docs/screenshot.png)
 
+Prefer memory games? See [memory/](memory/README.md): ten of them, for the Mac.
+
 ## Play
 
 **Windows:** put `Godot_v4.7.2-stable_win64.exe` in this folder (or in

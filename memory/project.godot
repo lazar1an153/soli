@@ -1,0 +1,32 @@
+; Engine configuration file.
+; Soli Memory - memory games without the ads.
+
+config_version=5
+
+[application]
+
+config/name="Soli Memory"
+config/description="Ten memory games with animals, landscapes and classic cars. No ads, no accounts, no nags."
+config/version="1.0.0"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://icon.png"
+config/macos_native_icon="res://icon.png"
+run/low_processor_mode=true
+run/flush_stdout_on_print=true
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=820
+window/size/min_width=960
+window/size/min_height=640
+window/dpi/allow_hidpi=true
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+anti_aliasing/quality/msaa_2d=2
+environment/defaults/default_clear_color=Color(0.12, 0.28, 0.4, 1)

@@ -1,0 +1,1474 @@
+[
+ {
+  "key": "holden_fj",
+  "name": "Holden FJ",
+  "photos": [
+   {
+    "id": "f9281614c39e0841",
+    "page": "https://www.flickr.com/photos/126433814@N04/17286427662",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Jeremy",
+    "title": "Holden FJ Special",
+    "box": [
+     0.0,
+     0.075,
+     0.999,
+     0.931
+    ]
+   },
+   {
+    "id": "5f5f1806dfa1bd9e",
+    "page": "https://www.flickr.com/photos/50415738@N04/8704258162",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "sv1ambo",
+    "title": "1956 Holden FJ utility",
+    "box": [
+     0.041,
+     0.223,
+     0.954,
+     0.804
+    ]
+   }
+  ]
+ },
+ {
+  "key": "holden_eh",
+  "name": "Holden EH",
+  "photos": [
+   {
+    "id": "9bed4ad9aa17a18b",
+    "page": "https://www.flickr.com/photos/126433814@N04/19803322823",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Jeremy",
+    "title": "Holden EH Premier",
+    "box": [
+     0.043,
+     0.266,
+     0.938,
+     0.703
+    ]
+   },
+   {
+    "id": "2e4cb50220f485ad",
+    "page": "https://www.flickr.com/photos/126433814@N04/20734820768",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Jeremy",
+    "title": "Holden EH Special",
+    "box": [
+     0.058,
+     0.173,
+     0.943,
+     0.868
+    ]
+   }
+  ]
+ },
+ {
+  "key": "holden_monaro",
+  "name": "Holden Monaro",
+  "photos": [
+   {
+    "id": "c93530f1b0cb3804",
+    "page": "https://www.flickr.com/photos/91807507@N03/15941907622",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "GPS 56",
+    "title": "1972 Holden Monaro",
+    "box": [
+     0.184,
+     0.237,
+     0.939,
+     0.828
+    ]
+   },
+   {
+    "id": "e71393b3cfe3d82c",
+    "page": "https://www.flickr.com/photos/42220226@N07/22295221150",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Sicnag",
+    "title": "1974 Holden HQ Monaro GTS Coupe",
+    "box": [
+     0.087,
+     0.124,
+     0.891,
+     0.856
+    ]
+   }
+  ]
+ },
+ {
+  "key": "holden_torana",
+  "name": "Holden Torana",
+  "photos": [
+   {
+    "id": "4e81f1b7b392a7b8",
+    "page": "https://www.flickr.com/photos/42220226@N07/15159226493",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Sicnag",
+    "title": "1973 Holden LJ Torana GTR XU1",
+    "box": [
+     0.083,
+     0.0,
+     0.882,
+     0.907
+    ]
+   },
+   {
+    "id": "df5f61b37dca10be",
+    "page": "https://www.flickr.com/photos/50415738@N04/7763090868",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "sv1ambo",
+    "title": "1971 Holden LC Torana GTR sedan",
+    "box": [
+     0.055,
+     0.048,
+     0.978,
+     0.872
+    ]
+   }
+  ]
+ },
+ {
+  "key": "kingswood",
+  "name": "Holden Kingswood",
+  "photos": [
+   {
+    "id": "9a6a08af1e4a4952",
+    "page": "https://www.flickr.com/photos/126433814@N04/16038896284",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Jeremy",
+    "title": "Holden Kingswood HJ",
+    "box": [
+     0.051,
+     0.0,
+     0.932,
+     0.849
+    ]
+   },
+   {
+    "id": "f0951a6c63b5be69",
+    "page": "https://www.flickr.com/photos/126433814@N04/16659779681",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Jeremy",
+    "title": "Holden Kingswood HJ",
+    "box": [
+     0.02,
+     0.136,
+     0.963,
+     0.903
+    ]
+   }
+  ]
+ },
+ {
+  "key": "falcon_gt",
+  "name": "Ford Falcon GT",
+  "photos": [
+   {
+    "id": "ca9e5ca4bc2959dc",
+    "page": "https://www.flickr.com/photos/50415738@N04/5125342463",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "sv1ambo",
+    "title": "1973 Ford XA Falcon GT",
+    "box": [
+     0.076,
+     0.258,
+     0.916,
+     0.828
+    ]
+   },
+   {
+    "id": "95fa396d87da9318",
+    "page": "https://www.flickr.com/photos/50415738@N04/5125248011",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "sv1ambo",
+    "title": "1972 Ford XA Falcon GT",
+    "box": [
+     0.035,
+     0.233,
+     0.961,
+     0.862
+    ]
+   }
+  ]
+ },
+ {
+  "key": "valiant_charger",
+  "name": "Valiant Charger",
+  "photos": [
+   {
+    "id": "e3e336eabed1c399",
+    "page": "https://www.flickr.com/photos/126433814@N04/16746081117",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Jeremy",
+    "title": "Chrysler Valiant VJ Charger",
+    "box": [
+     0.06,
+     0.043,
+     0.885,
+     0.828
+    ]
+   },
+   {
+    "id": "c35a963f41997115",
+    "page": "https://www.flickr.com/photos/126433814@N04/16975679321/in/pool-1490565@N24",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Jeremy",
+    "title": "Chrysler Valiant VJ Charger",
+    "box": [
+     0.0,
+     0.118,
+     0.999,
+     0.999
+    ]
+   }
+  ]
+ },
+ {
+  "key": "mini",
+  "name": "Mini Cooper",
+  "photos": [
+   {
+    "id": "d1a0afd269e3f543",
+    "page": "https://www.flickr.com/photos/8058098@N07/6128883344",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "nakhon100",
+    "title": "Austin Mini Cooper",
+    "box": [
+     0.113,
+     0.171,
+     0.946,
+     0.85
+    ]
+   },
+   {
+    "id": "3163d876bfd435d9",
+    "page": "https://www.flickr.com/photos/51811543@N08/5397532742",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "FotoSleuth",
+    "title": "Morris Mini Cooper S",
+    "box": [
+     0.234,
+     0.237,
+     0.784,
+     0.725
+    ]
+   }
+  ]
+ },
+ {
+  "key": "morris_minor",
+  "name": "Morris Minor",
+  "photos": [
+   {
+    "id": "bbd7cb6ddc25f594",
+    "page": "https://www.flickr.com/photos/greggjerdingen/7818001014",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Greg Gjerdingen",
+    "title": "58 Morris Minor",
+    "box": [
+     0.183,
+     0.195,
+     0.809,
+     0.871
+    ]
+   },
+   {
+    "id": "46fbf7a5ae17aa75",
+    "page": "https://www.flickr.com/photos/sg2012/8759407108",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Steve Glover",
+    "title": "Morris Minor 1000 (1970)",
+    "box": [
+     0.01,
+     0.031,
+     0.938,
+     0.982
+    ]
+   }
+  ]
+ },
+ {
+  "key": "beetle",
+  "name": "VW Beetle",
+  "photos": [
+   {
+    "id": "d320968c4fc4eda4",
+    "page": "https://www.flickr.com/photos/51811543@N08/6398946953",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "FotoSleuth",
+    "title": "VW Beetle",
+    "box": [
+     0.142,
+     0.184,
+     0.861,
+     0.7
+    ]
+   },
+   {
+    "id": "a939a18666703619",
+    "page": "https://www.flickr.com/photos/8058098@N07/5001200130",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "nakhon100",
+    "title": "Volkswagen Beetle",
+    "box": [
+     0.099,
+     0.125,
+     0.936,
+     0.88
+    ]
+   }
+  ]
+ },
+ {
+  "key": "kombi",
+  "name": "VW Kombi",
+  "photos": [
+   {
+    "id": "de04caa8bc2dff7d",
+    "page": "https://www.flickr.com/photos/msvg/5058120793",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Michael Gil",
+    "title": "VW Bus",
+    "box": [
+     0.094,
+     0.27,
+     0.919,
+     0.897
+    ]
+   },
+   {
+    "id": "56c1faef6e0fc193",
+    "page": "https://www.flickr.com/photos/focusc/4527811362",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Chun-Hung Eric Cheng",
+    "title": "VW Bus",
+    "box": [
+     0.155,
+     0.458,
+     0.735,
+     0.816
+    ]
+   }
+  ]
+ },
+ {
+  "key": "mgb",
+  "name": "MGB GT",
+  "photos": [
+   {
+    "id": "d6bc5fa189aeaba2",
+    "page": "https://www.flickr.com/photos/daveseven/5252810491",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "dave_7",
+    "title": "MG B GT",
+    "box": [
+     0.0,
+     0.134,
+     0.999,
+     0.778
+    ]
+   },
+   {
+    "id": "787e640430e55073",
+    "page": "https://www.flickr.com/photos/8058098@N07/12694691835",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "nakhon100",
+    "title": "MG B GT",
+    "box": [
+     0.11,
+     0.287,
+     0.926,
+     0.826
+    ]
+   }
+  ]
+ },
+ {
+  "key": "e_type",
+  "name": "Jaguar E-Type",
+  "photos": [
+   {
+    "id": "8cd5a8193f2ba507",
+    "page": "https://www.flickr.com/photos/8058098@N07/7494361736",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "nakhon100",
+    "title": "Jaguar E-Type Coupé",
+    "box": [
+     0.051,
+     0.137,
+     0.955,
+     0.929
+    ]
+   },
+   {
+    "id": "bc700964055e6c80",
+    "page": "https://www.flickr.com/photos/50415738@N04/5957045091",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "sv1ambo",
+    "title": "1962 Jaguar E-Type",
+    "box": [
+     0.121,
+     0.11,
+     0.889,
+     0.954
+    ]
+   }
+  ]
+ },
+ {
+  "key": "mustang",
+  "name": "Ford Mustang",
+  "photos": [
+   {
+    "id": "1111e0d00e05ea07",
+    "page": "https://www.flickr.com/photos/greggjerdingen/17335579891",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Greg Gjerdingen",
+    "title": "1965 Ford Mustang",
+    "box": [
+     0.157,
+     0.35,
+     0.851,
+     0.747
+    ]
+   },
+   {
+    "id": "3ca54eeecd0dab51",
+    "page": "https://www.flickr.com/photos/126433814@N04/17238101976",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Jeremy",
+    "title": "1965 Ford Mustang",
+    "box": [
+     0.081,
+     0.119,
+     0.891,
+     0.832
+    ]
+   }
+  ]
+ },
+ {
+  "key": "corvette",
+  "name": "Chevrolet Corvette",
+  "photos": [
+   {
+    "id": "03b6aa11f2647915",
+    "page": "https://www.flickr.com/photos/greggjerdingen/15118135608",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Greg Gjerdingen",
+    "title": "1958 Chevrolet Corvette",
+    "box": [
+     0.092,
+     0.134,
+     0.898,
+     0.859
+    ]
+   },
+   {
+    "id": "a3f208a9481c0ada",
+    "page": "https://www.flickr.com/photos/126433814@N04/16660105041",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Jeremy",
+    "title": "1958 Chevrolet Corvette C1",
+    "box": [
+     0.058,
+     0.0,
+     0.867,
+     0.897
+    ]
+   }
+  ]
+ },
+ {
+  "key": "model_t",
+  "name": "Ford Model T",
+  "photos": [
+   {
+    "id": "578032eff0dc7bfd",
+    "page": "https://www.flickr.com/photos/greggjerdingen/6038115214",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Greg Gjerdingen",
+    "title": "Ford Model T",
+    "box": [
+     0.224,
+     0.235,
+     0.789,
+     0.923
+    ]
+   },
+   {
+    "id": "d1dd7dc59d15093e",
+    "page": "https://www.flickr.com/photos/91807507@N03/16631561370",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "GPS 56",
+    "title": "1927 Ford Model T",
+    "box": [
+     0.072,
+     0.194,
+     0.888,
+     0.913
+    ]
+   }
+  ]
+ },
+ {
+  "key": "citroen_2cv",
+  "name": "Citroën 2CV",
+  "photos": [
+   {
+    "id": "a47225b10ae0fb1e",
+    "page": "https://www.flickr.com/photos/aaddaamn/8453686351",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Adam",
+    "title": "2CV",
+    "box": [
+     0.003,
+     0.202,
+     0.92,
+     0.825
+    ]
+   },
+   {
+    "id": "53de8a6e06e2fecf",
+    "page": "https://www.flickr.com/photos/grassrootsgroundswell/16833257405",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "grassrootsgroundswell",
+    "title": "Citroen 2CV",
+    "box": [
+     0.251,
+     0.217,
+     0.711,
+     0.819
+    ]
+   }
+  ]
+ },
+ {
+  "key": "citroen_ds",
+  "name": "Citroën DS",
+  "photos": [
+   {
+    "id": "5b43b426058123ed",
+    "page": "https://www.flickr.com/photos/8058098@N07/5801468476",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "nakhon100",
+    "title": "Citroen DS23",
+    "box": [
+     0.0,
+     0.124,
+     0.999,
+     0.822
+    ]
+   },
+   {
+    "id": "ea3f01aca9c5a7ae",
+    "page": "https://www.flickr.com/photos/nielsautos/8961573949",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Niels de Wit",
+    "title": "1973 Citroën ID 19",
+    "box": [
+     0.247,
+     0.141,
+     0.997,
+     0.864
+    ]
+   }
+  ]
+ },
+ {
+  "key": "fiat_500",
+  "name": "Fiat 500",
+  "photos": [
+   {
+    "id": "5c5049a373b0d92a",
+    "page": "https://www.flickr.com/photos/8058098@N07/4370347288",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "nakhon100",
+    "title": "Fiat 500",
+    "box": [
+     0.059,
+     0.25,
+     0.943,
+     0.828
+    ]
+   },
+   {
+    "id": "47874faa52aaeb01",
+    "page": "https://www.flickr.com/photos/thecarspy/5588363053",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "The Car Spy",
+    "title": "1970 FIAT 500L",
+    "box": [
+     0.094,
+     0.148,
+     0.864,
+     0.908
+    ]
+   }
+  ]
+ },
+ {
+  "key": "delorean",
+  "name": "DeLorean",
+  "photos": [
+   {
+    "id": "e83b4a6bf65e3917",
+    "page": "https://www.flickr.com/photos/pyntofmyld/7915901224",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "pyntofmyld",
+    "title": "DeLorean DMC-12",
+    "box": [
+     0.028,
+     0.305,
+     0.819,
+     0.868
+    ]
+   },
+   {
+    "id": "67ecd8bbe85f7dce",
+    "page": "https://www.flickr.com/photos/theyoungones/4078005201",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Theyoungones1994",
+    "title": "Rare Red Delorean",
+    "box": [
+     0.124,
+     0.252,
+     0.872,
+     0.723
+    ]
+   }
+  ]
+ },
+ {
+  "key": "bel_air",
+  "name": "Chevrolet Bel Air",
+  "photos": [
+   {
+    "id": "0f5c99c460d6d0bd",
+    "page": "https://www.flickr.com/photos/greggjerdingen/17714786266",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Greg Gjerdingen",
+    "title": "1955 Chevrolet Bel Air",
+    "box": [
+     0.036,
+     0.195,
+     0.951,
+     0.921
+    ]
+   },
+   {
+    "id": "603df52bddb3fd6b",
+    "page": "https://www.flickr.com/photos/42220226@N07/16521337571",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Sicnag",
+    "title": "1955 Chevrolet Bel Air Sedan",
+    "box": [
+     0.09,
+     0.129,
+     0.909,
+     0.865
+    ]
+   }
+  ]
+ },
+ {
+  "key": "cadillac_1959",
+  "name": "1959 Cadillac",
+  "photos": [
+   {
+    "id": "b8dfda3d062b0c70",
+    "page": "https://www.flickr.com/photos/greggjerdingen/7765574766/",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Greg Gjerdingen",
+    "title": "59 Cadillac de Ville",
+    "box": [
+     0.104,
+     0.247,
+     0.999,
+     0.893
+    ]
+   },
+   {
+    "id": "660a087d0f2707ed",
+    "page": "https://www.flickr.com/photos/50415738@N04/8705639049",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "sv1ambo",
+    "title": "1959 Cadillac Series 6200 coupe",
+    "box": [
+     0.044,
+     0.237,
+     0.999,
+     0.787
+    ]
+   }
+  ]
+ },
+ {
+  "key": "porsche_356",
+  "name": "Porsche 356",
+  "photos": [
+   {
+    "id": "2c0b90a547bdd705",
+    "page": "https://www.flickr.com/photos/8058098@N07/4344127010",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "nakhon100",
+    "title": "Porsche 356",
+    "box": [
+     0.1,
+     0.24,
+     0.891,
+     0.807
+    ]
+   },
+   {
+    "id": "002fb1f61fef25de",
+    "page": "https://www.flickr.com/photos/8058098@N07/7501093872",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "nakhon100",
+    "title": "Porsche 356 Coupé",
+    "box": [
+     0.001,
+     0.265,
+     0.919,
+     0.868
+    ]
+   }
+  ]
+ },
+ {
+  "key": "porsche_911",
+  "name": "Porsche 911",
+  "photos": [
+   {
+    "id": "5cd5203f4ca94eae",
+    "page": "https://www.flickr.com/photos/8058098@N07/8544193901",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "nakhon100",
+    "title": "Porsche 911 Carrera 1974",
+    "box": [
+     0.029,
+     0.128,
+     0.958,
+     0.81
+    ]
+   },
+   {
+    "id": "752aedd647272fdc",
+    "page": "https://www.flickr.com/photos/nielsautos/13472886333",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Niels de Wit",
+    "title": "1979 Porsche 911 SC Targa",
+    "box": [
+     0.206,
+     0.367,
+     0.968,
+     0.913
+    ]
+   }
+  ]
+ },
+ {
+  "key": "land_rover",
+  "name": "Land Rover",
+  "photos": [
+   {
+    "id": "197faa6bcbda25b9",
+    "page": "https://www.flickr.com/photos/fire_up_the_quattro/5728274660",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Firing up the quattro....",
+    "title": "Land Rover Series 1",
+    "box": [
+     0.172,
+     0.146,
+     0.867,
+     0.846
+    ]
+   },
+   {
+    "id": "924b42b83814e17f",
+    "page": "https://www.flickr.com/photos/letsgoout-bournemouthandpoole/8865128998",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Lets Go Out Bournemouth and Poole",
+    "title": "Land Rover Defender",
+    "box": [
+     0.18,
+     0.1,
+     0.88,
+     0.95
+    ]
+   }
+  ]
+ },
+ {
+  "key": "mercedes_300sl",
+  "name": "Mercedes 300 SL",
+  "photos": [
+   {
+    "id": "7cce4c8f980945d2",
+    "page": "https://www.flickr.com/photos/8058098@N07/14672154578",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "nakhon100",
+    "title": "Mercedes-Benz 300 SL",
+    "box": [
+     0.081,
+     0.407,
+     0.916,
+     0.738
+    ]
+   },
+   {
+    "id": "d3c8ddfaffa6216a",
+    "page": "https://www.flickr.com/photos/8058098@N07/5797515202",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "nakhon100",
+    "title": "Mercedes-Benz 300 SL",
+    "box": [
+     0.131,
+     0.347,
+     0.826,
+     0.627
+    ]
+   }
+  ]
+ },
+ {
+  "key": "aston_db6",
+  "name": "Aston Martin DB6",
+  "photos": [
+   {
+    "id": "a97e5227b5388df0",
+    "page": "https://www.flickr.com/photos/42220226@N07/15717722523",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Sicnag",
+    "title": "1967 Aston Martin DB6",
+    "box": [
+     0.073,
+     0.136,
+     0.882,
+     0.807
+    ]
+   },
+   {
+    "id": "717ccaa1dfa27c09",
+    "page": "https://www.flickr.com/photos/motosclasicas/8351982318",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "German Medeot",
+    "title": "1968 Aston Martin DB6 Coupe",
+    "box": [
+     0.04,
+     0.136,
+     0.953,
+     0.921
+    ]
+   }
+  ]
+ },
+ {
+  "key": "thunderbird",
+  "name": "Ford Thunderbird",
+  "photos": [
+   {
+    "id": "b11c0e8d4eb18c4f",
+    "page": "https://www.flickr.com/photos/greggjerdingen/7458409274/",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Greg Gjerdingen",
+    "title": "57 Ford Thunderbird",
+    "box": [
+     0.058,
+     0.275,
+     0.706,
+     0.931
+    ]
+   },
+   {
+    "id": "908862ba72d9bc34",
+    "page": "https://www.flickr.com/photos/greggjerdingen/9057632439",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Greg Gjerdingen",
+    "title": "57 Ford Thunderbird",
+    "box": [
+     0.099,
+     0.19,
+     0.891,
+     0.843
+    ]
+   }
+  ]
+ },
+ {
+  "key": "camaro",
+  "name": "Chevrolet Camaro",
+  "photos": [
+   {
+    "id": "404e4fdb4ba9d963",
+    "page": "https://www.flickr.com/photos/91807507@N03/10151756873",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "GPS 56",
+    "title": "1968 Camaro",
+    "box": [
+     0.043,
+     0.15,
+     0.933,
+     0.904
+    ]
+   },
+   {
+    "id": "b6244bdf1f4e39cf",
+    "page": "https://www.flickr.com/photos/91807507@N03/19576935629",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "GPS 56",
+    "title": "1968 Chevrolet Camaro SS",
+    "box": [
+     0.078,
+     0.172,
+     0.906,
+     0.879
+    ]
+   }
+  ]
+ },
+ {
+  "key": "dodge_charger",
+  "name": "Dodge Charger",
+  "photos": [
+   {
+    "id": "20ee904c62f9cd0b",
+    "page": "https://www.flickr.com/photos/126433814@N04/16425946617",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Jeremy",
+    "title": "1968 Dodge Charger R/T",
+    "box": [
+     0.156,
+     0.253,
+     0.886,
+     0.934
+    ]
+   },
+   {
+    "id": "bd24204e7945ca94",
+    "page": "https://www.flickr.com/photos/50415738@N04/5279028183/",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "sv1ambo",
+    "title": "1969 Dodge Charger R/T",
+    "box": [
+     0.0,
+     0.237,
+     0.966,
+     0.422
+    ]
+   }
+  ]
+ },
+ {
+  "key": "karmann_ghia",
+  "name": "VW Karmann Ghia",
+  "photos": [
+   {
+    "id": "f4487bc9684d6ebd",
+    "page": "https://www.flickr.com/photos/daveseven/4788905200",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "dave_7",
+    "title": "1960 Volkswagen Karmann Ghia",
+    "box": [
+     0.083,
+     0.164,
+     0.943,
+     0.828
+    ]
+   },
+   {
+    "id": "6fa1c50d768d4ab1",
+    "page": "https://www.flickr.com/photos/nielsautos/17556570449",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Niels de Wit",
+    "title": "1972 Volkswagen Karmann Ghia",
+    "box": [
+     0.086,
+     0.179,
+     0.759,
+     0.861
+    ]
+   }
+  ]
+ },
+ {
+  "key": "trabant",
+  "name": "Trabant",
+  "photos": [
+   {
+    "id": "6e7f64efe141b604",
+    "page": "https://www.flickr.com/photos/nielsautos/13976154143",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Niels de Wit",
+    "title": "1991 Trabant 601 Universal 1.1",
+    "box": [
+     0.208,
+     0.291,
+     0.91,
+     0.867
+    ]
+   },
+   {
+    "id": "bd78edf364364724",
+    "page": "https://www.flickr.com/photos/desheboard/3448809558",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Ofer Deshe",
+    "title": "Trabant",
+    "box": [
+     0.219,
+     0.017,
+     0.889,
+     0.812
+    ]
+   }
+  ]
+ },
+ {
+  "key": "healey",
+  "name": "Austin-Healey",
+  "photos": [
+   {
+    "id": "1b3b655a83861267",
+    "page": "https://www.flickr.com/photos/42220226@N07/16151449719",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Sicnag",
+    "title": "1960 Austin Healey 3000 Mk I",
+    "box": [
+     0.116,
+     0.185,
+     0.893,
+     0.892
+    ]
+   },
+   {
+    "id": "a87ab1d87c8c509b",
+    "page": "https://www.flickr.com/photos/sg2012/15652177670",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Steve Glover",
+    "title": "Austin Healey 100-6 (1957)",
+    "box": [
+     0.034,
+     0.035,
+     0.971,
+     0.973
+    ]
+   }
+  ]
+ },
+ {
+  "key": "isetta",
+  "name": "BMW Isetta",
+  "photos": [
+   {
+    "id": "ee32869d08845c97",
+    "page": "https://www.flickr.com/photos/greggjerdingen/9128777455",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Greg Gjerdingen",
+    "title": "57 BMW Isetta 300",
+    "box": [
+     0.295,
+     0.113,
+     0.87,
+     0.887
+    ]
+   },
+   {
+    "id": "bbf79bc634828343",
+    "page": "https://www.flickr.com/photos/nakedcharlton/245215255",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Jon's pics",
+    "title": "Isetta",
+    "box": [
+     0.041,
+     0.012,
+     0.983,
+     0.959
+    ]
+   }
+  ]
+ },
+ {
+  "key": "datsun_240z",
+  "name": "Datsun 240Z",
+  "photos": [
+   {
+    "id": "9421f9d6cfea832d",
+    "page": "https://www.flickr.com/photos/daveseven/3834555853",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "dave_7",
+    "title": "Datsun 240Z",
+    "box": [
+     0.136,
+     0.294,
+     0.779,
+     0.846
+    ]
+   },
+   {
+    "id": "bf5623e8575b8dbb",
+    "page": "https://www.flickr.com/photos/msvg/4834144385",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Michael Gil",
+    "title": "Datsun 240Z",
+    "box": [
+     0.288,
+     0.525,
+     0.943,
+     0.807
+    ]
+   }
+  ]
+ },
+ {
+  "key": "countach",
+  "name": "Lamborghini Countach",
+  "photos": [
+   {
+    "id": "5b5ca23fb7a7445d",
+    "page": "https://www.flickr.com/photos/exfordy/2556500311",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Brian Snelson",
+    "title": "Lamborghini Countach",
+    "box": [
+     0.105,
+     0.271,
+     0.874,
+     0.796
+    ]
+   },
+   {
+    "id": "d19eead706ddf076",
+    "page": "https://www.flickr.com/photos/seat850/4889427987",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Craig Howell",
+    "title": "Lamborghini Countach",
+    "box": [
+     0.061,
+     0.165,
+     0.984,
+     0.912
+    ]
+   }
+  ]
+ },
+ {
+  "key": "silver_cloud",
+  "name": "Rolls-Royce Silver Cloud",
+  "photos": [
+   {
+    "id": "9a01b5e3775391fd",
+    "page": "https://www.flickr.com/photos/daveseven/5662414081",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "dave_7",
+    "title": "Rolls Royce Silver Cloud",
+    "box": [
+     0.255,
+     0.424,
+     0.794,
+     0.839
+    ]
+   },
+   {
+    "id": "6db7b16bdc3f60f5",
+    "page": "https://www.flickr.com/photos/sg2012/7791504694/in/pool-977209@N24",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Steve Glover",
+    "title": "Rolls Royce Silver Cloud 2 (1959)",
+    "box": [
+     0.0,
+     0.049,
+     0.999,
+     0.73
+    ]
+   }
+  ]
+ },
+ {
+  "key": "cobra",
+  "name": "AC Cobra",
+  "photos": [
+   {
+    "id": "33080504b599b0ee",
+    "page": "https://www.flickr.com/photos/sg2012/8048430764",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Steve Glover",
+    "title": "AC Cobra",
+    "box": [
+     0.026,
+     0.133,
+     0.983,
+     0.922
+    ]
+   },
+   {
+    "id": "f8b44bc742e15652",
+    "page": "https://www.flickr.com/photos/motosclasicas/8473724989",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "German Medeot",
+    "title": "1966 SHELBY COBRA RE-CREATION ROADSTER 392V8",
+    "box": [
+     0.063,
+     0.316,
+     0.921,
+     0.837
+    ]
+   }
+  ]
+ },
+ {
+  "key": "miura",
+  "name": "Lamborghini Miura",
+  "photos": [
+   {
+    "id": "5225cdada500adca",
+    "page": "https://www.flickr.com/photos/rexgray/4665801573",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Rex Gray",
+    "title": "1970 Lamborghini Miura S - orange - fvr3",
+    "box": [
+     0.05,
+     0.181,
+     0.968,
+     0.831
+    ]
+   },
+   {
+    "id": "601e4b8aeee8cc41",
+    "page": "https://www.flickr.com/photos/fotois/4999214688",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "246-You",
+    "title": "Lamborghini Miura",
+    "box": [
+     0.017,
+     0.136,
+     0.982,
+     0.962
+    ]
+   }
+  ]
+ },
+ {
+  "key": "ferrari_dino",
+  "name": "Ferrari Dino",
+  "photos": [
+   {
+    "id": "f32edf9d5f2d78b7",
+    "page": "https://www.flickr.com/photos/8058098@N07/9409131495",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "nakhon100",
+    "title": "Ferrari Dino 246 GT",
+    "box": [
+     0.036,
+     0.266,
+     0.983,
+     0.784
+    ]
+   },
+   {
+    "id": "0c84623f074fa820",
+    "page": "https://www.flickr.com/photos/8058098@N07/5763333490",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "nakhon100",
+    "title": "Ferrari Dino 246 GTS",
+    "box": [
+     0.207,
+     0.43,
+     0.889,
+     0.73
+    ]
+   }
+  ]
+ },
+ {
+  "key": "triumph_stag",
+  "name": "Triumph Stag",
+  "photos": [
+   {
+    "id": "a4c5fd8630a5f106",
+    "page": "https://www.flickr.com/photos/51811543@N08/7756289408",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "FotoSleuth",
+    "title": "Triumph Stag",
+    "box": [
+     0.23,
+     0.632,
+     0.834,
+     0.898
+    ]
+   },
+   {
+    "id": "3032620323cd7ef8",
+    "page": "https://www.flickr.com/photos/51811543@N08/5608989054",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "FotoSleuth",
+    "title": "Triumph Stag",
+    "box": [
+     0.039,
+     0.166,
+     0.994,
+     0.82
+    ]
+   }
+  ]
+ },
+ {
+  "key": "triumph_tr6",
+  "name": "Triumph TR6",
+  "photos": [
+   {
+    "id": "087d130641f6e332",
+    "page": "https://www.flickr.com/photos/greggjerdingen/9468094555",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Greg Gjerdingen",
+    "title": "71 Triumph TR6",
+    "box": [
+     0.146,
+     0.391,
+     0.661,
+     0.684
+    ]
+   },
+   {
+    "id": "fd600cfa45ea7630",
+    "page": "https://www.flickr.com/photos/daveseven/15168322127",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "dave_7",
+    "title": "1969 Triumph TR6",
+    "box": [
+     0.061,
+     0.068,
+     0.851,
+     0.987
+    ]
+   }
+  ]
+ },
+ {
+  "key": "volvo_p1800",
+  "name": "Volvo P1800",
+  "photos": [
+   {
+    "id": "fdeb8552a24a7a7a",
+    "page": "https://www.flickr.com/photos/8058098@N07/5625044745",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "nakhon100",
+    "title": "Volvo P1800",
+    "box": [
+     0.0,
+     0.244,
+     0.999,
+     0.448
+    ]
+   },
+   {
+    "id": "646735a62a8c189e",
+    "page": "https://www.flickr.com/photos/8058098@N07/5966782229",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "nakhon100",
+    "title": "Volvo P1800",
+    "box": [
+     0.035,
+     0.198,
+     0.96,
+     0.905
+    ]
+   }
+  ]
+ },
+ {
+  "key": "lotus_europa",
+  "name": "Lotus Europa",
+  "photos": [
+   {
+    "id": "2a4dda85eef048cd",
+    "page": "https://www.flickr.com/photos/sg2012/10275790674",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Steve Glover",
+    "title": "Lotus Europa Series 2 (1969)",
+    "box": [
+     0.0,
+     0.038,
+     0.999,
+     0.87
+    ]
+   },
+   {
+    "id": "fde30760cad14a2b",
+    "page": "https://www.flickr.com/photos/sg2012/14260418388",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Steve Glover",
+    "title": "Lotus Europa S2 Twin Cam (1972)",
+    "box": [
+     0.03,
+     0.21,
+     0.941,
+     0.796
+    ]
+   }
+  ]
+ },
+ {
+  "key": "lotus_elan",
+  "name": "Lotus Elan",
+  "photos": [
+   {
+    "id": "ce5ec7cad4c033ca",
+    "page": "https://www.flickr.com/photos/sg2012/15359487357",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Steve Glover",
+    "title": "Lotus Elan Coupe (1969)",
+    "box": [
+     0.027,
+     0.17,
+     0.965,
+     0.856
+    ]
+   },
+   {
+    "id": "bcb96e9ec3952641",
+    "page": "https://www.flickr.com/photos/sg2012/14945201310",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Steve Glover",
+    "title": "Lotus Elan Sprint (1972)",
+    "box": [
+     0.0,
+     0.008,
+     0.999,
+     0.841
+    ]
+   }
+  ]
+ },
+ {
+  "key": "trans_am",
+  "name": "Pontiac Trans Am",
+  "photos": [
+   {
+    "id": "11929f838d8f1e02",
+    "page": "https://www.flickr.com/photos/greggjerdingen/17650924378",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Greg Gjerdingen",
+    "title": "1976 Pontiac Trans Am",
+    "box": [
+     0.078,
+     0.186,
+     0.869,
+     0.817
+    ]
+   },
+   {
+    "id": "2fef60fe83a13502",
+    "page": "https://www.flickr.com/photos/greggjerdingen/18023370071",
+    "lic": "https://creativecommons.org/licenses/by/2.0/",
+    "author": "Greg Gjerdingen",
+    "title": "1974 Pontiac Trans Am",
+    "box": [
+     0.049,
+     0.17,
+     0.874,
+     0.834
+    ]
+   }
+  ]
+ }
+]
