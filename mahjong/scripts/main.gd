@@ -108,6 +108,8 @@ func _ready() -> void:
 func _fit_window() -> void:
 	var w := get_window()
 	var scale := DisplayServer.screen_get_scale(w.current_screen)
+	if testing and OS.get_cmdline_user_args().has("--retina"):
+		scale = 2.0
 	w.content_scale_factor = scale
 	w.min_size = Vector2i(Vector2(960, 640) * scale)
 	if scale != 1.0:
@@ -193,10 +195,10 @@ func _build_menu() -> void:
 	_root.add_child(bar)
 	for m in [
 		["Game", [["New Game...", show_new_game, KEY_N], ["Next Deal", next_deal, KEY_D], ["Restart This Deal", restart, KEY_R], [],
-			["Records", show_records, KEY_B], ["Options", show_options, KEY_COMMA]]],
+			["Records", show_records, KEY_B], ["Options", show_options, KEY_COMMA], [],
+			["How to Play", show_help, 0], ["Credits", show_credits, 0]]],
 		["Move", [["Undo", undo, KEY_Z], ["Redo", redo, KEY_Z | KEY_MASK_SHIFT], [], ["Hint", hint, KEY_H | KEY_MASK_SHIFT],
 			["Shuffle", shuffle, KEY_S], ["Finish for Me", start_finishing, KEY_F]]],
-		["Help", [["How to Play", show_help, 0], ["Credits", show_credits, 0]]],
 	]:
 		var pop := PopupMenu.new()
 		pop.name = m[0]

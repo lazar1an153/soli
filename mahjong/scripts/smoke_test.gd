@@ -53,12 +53,32 @@ func click(i: int) -> void:
 		main.board._unhandled_input(e)
 
 
+## Tiles have to come out light on a green table, whatever the graphics driver.
+func _check_picture() -> void:
+	var img := get_viewport().get_texture().get_image()
+	var scale: float = get_window().content_scale_factor
+	var light := 0
+	var open := 0
+	for i in main.rules.slots.size():
+		if main.rules.is_free(i):
+			open += 1
+			# Just inside the corner of the face, clear of the artwork.
+			var at: Vector2 = main.board._camera.unproject_position(main.board.place(i) + Vector3(0.44, 0.8, 0.58)) * scale
+			var c := img.get_pixelv(Vector2i(at))
+			if c.get_luminance() > 0.7:
+				light += 1
+	var felt := img.get_pixelv(Vector2i(Vector2(40, 700) * scale))
+	check(light >= open * 0.8, "open tiles are drawn (%d of %d)" % [light, open])
+	check(felt.g > felt.r and felt.g > felt.b and felt.get_luminance() < 0.4, "the table is drawn (%s)" % felt)
+
+
 func _run() -> void:
 	print("Soli Mahjong %s on %s %s, %s, scale %s" % [ProjectSettings.get_setting("application/config/version"),
 		OS.get_name(), Engine.get_architecture_name(), RenderingServer.get_video_adapter_name(), get_window().content_scale_factor])
 	await get_tree().process_frame
 	await deal(0, "turtle", Rules.Level.EASY)
 	await shot("1_classic")
+	_check_picture()
 	main.show_new_game()
 	await shot("2_new_game")
 	main.close_overlay()
@@ -84,14 +104,28 @@ func _run() -> void:
 	check(main.records.stat(0, "won") == 1, "the win is on file")
 	check(main.records.quickest(0).size() == 3, "the quickest game is on file")
 
-	# Assured victory: hand over near the end and let the game finish itself.
-	await deal(0, "four_winds", Rules.Level.EASY, 3)
-	while not main.rules.victory_assured() and not main.rules.is_stuck():
-		var h: Array = main.rules.hint(30)
-		main._play(h)
-	check(main.rules.remaining > 0 and not main.rules.is_stuck(), "victory is assured with %d tiles left" % main.rules.remaining)
-	main.assured = true
-	main._update_ui()
+	# Assured victory, under each of the three settings.
+	for mode in [main.Finish.OFF, main.Finish.AUTO, main.Finish.ASK]:
+		main.records.set_setting("finish", mode)
+		await deal(0, "four_winds", Rules.Level.EASY, 3)
+		while not main.rules.victory_assured() and not main.rules.is_stuck():
+			main._play(main.rules.hint(30))
+		var left: int = main.rules.remaining
+		check(left > 0 and not main.rules.is_stuck(), "victory is assured with %d tiles left" % left)
+		main.testing = false
+		main._check_assured()
+		await rest(2.5)
+		main.testing = true
+		if mode == main.Finish.OFF:
+			check(not main.assured and main.rules.remaining == left, "off: the board is left alone")
+		elif mode == main.Finish.AUTO:
+			check(main.finishing and main.rules.remaining < left, "finish for me: it starts by itself")
+			main.stop_finishing()
+			left = main.rules.remaining
+			await rest(0.5)
+			check(main.rules.remaining == left and not main.over, "and hands the board back on request")
+		else:
+			check(main._finish_button.visible and main.rules.remaining == left, "ask me first: it offers and waits")
 	await shot("5_assured")
 	main.start_finishing()
 	var waited := 0.0
