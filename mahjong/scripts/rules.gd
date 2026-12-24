@@ -1,5 +1,5 @@
 extends RefCounted
-## The rules of all four games, the dealer, and the "can this still be lost?"
+## The rules of all five games, the dealer, and the "can this still be lost?"
 ## check. No nodes and no drawing, so it can run on a worker thread and in tests.
 ##
 ## Faces are ints 0..41: 0-8 characters, 9-17 bamboo, 18-26 circles, 27-30
@@ -8,11 +8,11 @@ extends RefCounted
 
 const Layouts = preload("res://scripts/layouts.gd")
 
-enum Variant_ { CLASSIC, HIDDEN, TRAY, RIVERS }
+enum Variant_ { CLASSIC, HIDDEN, TRAY, RIVERS, BLAST }
 enum Level { EASY, MEDIUM, HARD, EXPERT }
 
 const GROUPS := 36
-const TRAY_SIZE := 7
+const HELD := 2                        # in simulated Blast boards: waiting in the tray
 
 var variant := Variant_.CLASSIC
 var layout := "turtle"
@@ -21,7 +21,8 @@ var deal_number := 1
 var slots: Array = []                 # Vector3i per tile
 var faces := PackedInt32Array()
 var alive := PackedByteArray()
-var tray: Array = []                  # tile indices, Triple Tray only
+var tray: Array = []                  # tile indices, Triple Tray and Blast
+var bonus := PackedByteArray()        # Blast: tiles that set off a blast
 var remaining := 0
 ## Share of sensible-but-careless simulated games that clear this deal, 0..1.
 var forgiving := 0.0
@@ -36,6 +37,10 @@ var _members: Array = []              # group -> tile indices
 var _first_faces := PackedInt32Array()
 var _history: Array = []
 var _future: Array = []
+
+
+func tray_size() -> int:
+	return 7 if variant == Variant_.TRAY else 4 if variant == Variant_.BLAST else 0
 
 
 static func group_of(face: int) -> int:
@@ -77,6 +82,11 @@ func deal(p_variant: int, p_layout: String, p_level: int, number: int) -> void:
 			best_rate = rate
 	faces = best
 	_first_faces = faces.duplicate()
+	bonus.resize(slots.size())
+	bonus.fill(0)
+	if variant == Variant_.BLAST:
+		for i in clampi(slots.size() / 22, 1, 5):
+			bonus[rng.randi_range(0, slots.size() - 1)] = 1
 	forgiving = 1.0 if rivers else best_rate
 	_index_groups()
 
@@ -256,18 +266,20 @@ func _uncovered(up: PackedByteArray, i: int) -> bool:
 
 
 func _is_free(up: PackedByteArray, i: int) -> bool:
+	if up[i] == HELD:
+		return true
 	for j in _above[i]:
-		if up[j]:
+		if up[j] == 1:
 			return false
 	var blocked := false
 	for j in _left[i]:
-		if up[j]:
+		if up[j] == 1:
 			blocked = true
 			break
 	if not blocked:
 		return true
 	for j in _right[i]:
-		if up[j]:
+		if up[j] == 1:
 			return false
 	return true
 
@@ -410,8 +422,32 @@ func _pairs(up: PackedByteArray) -> Array:
 	return [safe, choices]
 
 
+## The board as the simulations see it: tiles in the Blast tray still count,
+## and are always open.
+func _board() -> PackedByteArray:
+	var up := alive.duplicate()
+	if variant == Variant_.BLAST:
+		for t in tray:
+			up[t] = HELD
+	return up
+
+
+static func _empty(up: PackedByteArray) -> bool:
+	return up.count(0) == up.size()
+
+
+## _pairs, minus those that would overfill the Blast tray: with three tiles
+## waiting, the next one picked up has to match one of them.
+func _playable(up: PackedByteArray) -> Array:
+	var p := _pairs(up)
+	if variant == Variant_.BLAST and up.count(HELD) >= tray_size() - 1:
+		var waiting := func(x): return up[x[0]] == HELD or up[x[1]] == HELD
+		p = [p[0].filter(waiting), p[1].filter(waiting)]
+	return p
+
+
 func available_pairs() -> Array:
-	var p := _pairs(alive)
+	var p := _playable(_board())
 	return p[0] + p[1]
 
 
@@ -423,8 +459,8 @@ func is_won() -> bool:
 func is_stuck() -> bool:
 	if is_won():
 		return false
-	if variant == Variant_.TRAY:
-		return tray.size() >= TRAY_SIZE
+	if tray_size() > 0:
+		return tray.size() >= tray_size()
 	return available_pairs().is_empty()
 
 
@@ -436,7 +472,7 @@ func win_rate(games: int, rng: RandomNumberGenerator) -> float:
 		if variant == Variant_.TRAY:
 			if _play_tray(alive.duplicate(), _tray_counts(), rng):
 				wins += 1
-		elif _play_pairs(alive.duplicate(), rng):
+		elif _play_pairs(_board(), rng):
 			wins += 1
 	return float(wins) / games
 
@@ -444,7 +480,7 @@ func win_rate(games: int, rng: RandomNumberGenerator) -> float:
 ## Plays safe pairs first and guesses otherwise. True if the board clears.
 func _play_pairs(up: PackedByteArray, rng: RandomNumberGenerator) -> bool:
 	while true:
-		var p := _pairs(up)
+		var p := _playable(up)
 		for pair in p[0]:
 			up[pair[0]] = 0
 			up[pair[1]] = 0
@@ -454,7 +490,7 @@ func _play_pairs(up: PackedByteArray, rng: RandomNumberGenerator) -> bool:
 			var pick: Array = p[1][rng.randi_range(0, p[1].size() - 1)]
 			up[pick[0]] = 0
 			up[pick[1]] = 0
-	return up.find(1) < 0
+	return _empty(up)
 
 
 func _tray_counts() -> PackedInt32Array:
@@ -504,7 +540,7 @@ func _play_tray(up: PackedByteArray, held: PackedInt32Array, rng: RandomNumberGe
 		if i < 0:
 			return size == 0
 		size = _sim_pick(up, held, size, i)
-		if size >= TRAY_SIZE:
+		if size >= tray_size():
 			return false
 	return false
 
@@ -519,7 +555,7 @@ func _sim_pick(up: PackedByteArray, held: PackedInt32Array, size: int, i: int) -
 	return size + 1
 
 
-## A good move to suggest: [tile] in Triple Tray, else [tile, tile], or [].
+## A good move to suggest: [tile, tile], or [tile] for a tray, or [].
 func hint(budget_ms := 80) -> Array:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7 + remaining
@@ -529,10 +565,15 @@ func hint(budget_ms := 80) -> Array:
 			if is_free(i):
 				moves.append([i])
 	else:
-		var p := _pairs(alive)
+		var p := _playable(_board())
 		if not p[0].is_empty():
-			return p[0][0]
+			return _held_first(p[0])[0]
 		moves = p[1]
+	if variant == Variant_.BLAST and moves.is_empty() and tray.size() < tray_size() - 1:
+		# No pair is open, but a loose tile in the tray may uncover one.
+		for i in alive.size():
+			if is_free(i):
+				moves.append([i])
 	if moves.is_empty():
 		return []
 	# Try each move out in quick simulated games; keep the one that wins most.
@@ -541,15 +582,18 @@ func hint(budget_ms := 80) -> Array:
 	var stop := Time.get_ticks_msec() + budget_ms
 	while Time.get_ticks_msec() < stop:
 		for m in moves.size():
-			var up := alive.duplicate()
+			var up := _board()
 			var won: bool
 			if variant == Variant_.TRAY:
 				var held := _tray_counts()
 				var size := _sim_pick(up, held, tray.size(), moves[m][0])
-				won = size < TRAY_SIZE and _play_tray(up, held, rng)
+				won = size < tray_size() and _play_tray(up, held, rng)
 			else:
-				up[moves[m][0]] = 0
-				up[moves[m][1]] = 0
+				if moves[m].size() == 1:
+					up[moves[m][0]] = HELD
+				else:
+					up[moves[m][0]] = 0
+					up[moves[m][1]] = 0
 				won = _play_pairs(up, rng)
 			wins[m] += int(won)
 			if Time.get_ticks_msec() >= stop:
@@ -561,6 +605,12 @@ func hint(budget_ms := 80) -> Array:
 	if variant == Variant_.TRAY and wins[best] == 0:
 		return [_tray_choice(alive, _tray_counts(), rng)]
 	return moves[best]
+
+
+## Tiles waiting in the tray should go before others join them.
+func _held_first(pairs: Array) -> Array:
+	return pairs.filter(func(x): return tray.has(x[0]) or tray.has(x[1])) \
+		+ pairs.filter(func(x): return not tray.has(x[0]) and not tray.has(x[1]))
 
 
 # --- Is victory assured? ------------------------------------------------------
@@ -575,7 +625,7 @@ func victory_assured(budget_ms := 1500) -> bool:
 	if variant == Variant_.TRAY:
 		# The tray holds at most two of a kind without clearing. With three
 		# kinds left that is six tiles, and it takes seven to lose.
-		if tray.size() >= TRAY_SIZE:
+		if tray.size() >= tray_size():
 			return false
 		var kinds := {}
 		for t in tray:
@@ -583,14 +633,24 @@ func victory_assured(budget_ms := 1500) -> bool:
 		for i in alive.size():
 			if alive[i]:
 				kinds[group_of(faces[i])] = true
-		return kinds.size() * 2 < TRAY_SIZE
+		return kinds.size() * 2 < tray_size()
+	if variant == Variant_.BLAST and (remaining > 24 or tray.size() >= tray_size() - 1):
+		# A stray pick can always clog the four spaces, so in Blast "assured"
+		# means that taking open pairs, each finished before the next is begun,
+		# wins in any order. Offered near the end; finish_taps() plays that way.
+		return false
 	# Cheap test first: a careless game that gets stuck settles it.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1
 	for i in 8:
-		if not _play_pairs(alive.duplicate(), rng):
+		if not _play_pairs(_board(), rng):
 			return false
-	return _cannot_lose(alive.duplicate(), {}, Time.get_ticks_msec() + budget_ms)
+	return _cannot_lose(_board(), {}, Time.get_ticks_msec() + budget_ms)
+
+
+## Blast: the tile or two to tap to clear one open pair.
+func finish_taps() -> Array:
+	return _held_first(available_pairs())[0].filter(func(t): return alive[t])
 
 
 func _cannot_lose(up: PackedByteArray, seen: Dictionary, stop: int) -> bool:
@@ -602,7 +662,7 @@ func _cannot_lose(up: PackedByteArray, seen: Dictionary, stop: int) -> bool:
 			up[pair[0]] = 0
 			up[pair[1]] = 0
 		p = _pairs(up)
-	if up.find(1) < 0:
+	if _empty(up):
 		return true
 	if p[1].is_empty() or Time.get_ticks_msec() > stop:
 		return false
@@ -628,6 +688,7 @@ func snapshot() -> RefCounted:
 	c.faces = faces.duplicate()
 	c.alive = alive.duplicate()
 	c.tray = tray.duplicate()
+	c.bonus = bonus
 	c.remaining = remaining
 	c.level = level
 	c.deal_number = deal_number
@@ -673,7 +734,7 @@ func take_pair(a: int, b: int) -> bool:
 
 ## Moves a tile to the tray. Returns the three tiles that cleared, or [].
 func take_to_tray(i: int) -> Array:
-	if variant != Variant_.TRAY or not is_free(i) or tray.size() >= TRAY_SIZE:
+	if variant != Variant_.TRAY or not is_free(i) or tray.size() >= tray_size():
 		return []
 	_remember()
 	alive[i] = 0
@@ -689,6 +750,54 @@ func take_to_tray(i: int) -> Array:
 		for t in same:
 			tray.erase(t)
 		return same
+	return []
+
+
+## Blast: a tile goes to the tray, or clears with its partner waiting there.
+## Returns the pairs that left the board, first the player's own and then any
+## that a bonus tile blasted away.
+func tap(i: int) -> Array:
+	if variant != Variant_.BLAST or not is_free(i) or tray.size() >= tray_size():
+		return []
+	_remember()
+	alive[i] = 0
+	remaining -= 1
+	var out: Array = []
+	for t in tray:
+		if matches(t, i):
+			tray.erase(t)
+			out.append([t, i])
+			break
+	if out.is_empty():
+		tray.append(i)
+	elif bonus[out[0][0]] or bonus[out[0][1]]:
+		while out.size() < 4:
+			var pair := _blast_pair()
+			if pair.is_empty():
+				break
+			for t in pair:
+				if alive[t]:
+					alive[t] = 0
+					remaining -= 1
+				tray.erase(t)
+			out.append(pair)
+	return out
+
+
+## A pair for a blast to remove, never one that would spoil a winnable board.
+func _blast_pair() -> Array:
+	var p := _pairs(_board())
+	if not p[0].is_empty():
+		return _held_first(p[0])[0]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = deal_number + remaining
+	for pair in _held_first(p[1]).slice(0, 12):
+		var up := _board()
+		up[pair[0]] = 0
+		up[pair[1]] = 0
+		for k in 6:
+			if _play_pairs(up.duplicate(), rng):
+				return pair
 	return []
 
 
@@ -727,7 +836,7 @@ func restart() -> void:
 ## For keeping an unfinished game between launches (without its undo history).
 func to_save() -> Dictionary:
 	return {"variant": variant, "layout": layout, "level": level, "number": deal_number,
-		"faces": faces, "alive": alive, "tray": tray, "forgiving": forgiving, "first_faces": _first_faces}
+		"faces": faces, "alive": alive, "tray": tray, "forgiving": forgiving, "first_faces": _first_faces, "bonus": bonus}
 
 
 func from_save(d: Dictionary) -> bool:
@@ -743,6 +852,8 @@ func from_save(d: Dictionary) -> bool:
 	_build_geometry()
 	forgiving = d.forgiving
 	_first_faces = d.first_faces
+	bonus = d.get("bonus", PackedByteArray())
+	bonus.resize(slots.size())
 	_history = []
 	_future = []
 	_restore([d.alive, d.tray, d.faces, d.alive.count(1)])
@@ -758,6 +869,11 @@ func move_count() -> int:
 func shuffle_rest(rng_seed: int) -> bool:
 	if variant == Variant_.TRAY or remaining == 0:
 		return false
+	var before := _state()
+	for t in tray:                          # Blast: back to the board first
+		alive[t] = 1
+		remaining += 1
+	tray = []
 	var rng := RandomNumberGenerator.new()
 	rng.seed = rng_seed
 	var by_group: Array = []
@@ -773,8 +889,10 @@ func shuffle_rest(rng_seed: int) -> bool:
 	_shuffle(pairs, rng)
 	var mixed := _deal_pairs(rng, pairs)
 	if mixed.is_empty():
+		_restore(before)
 		return false
-	_remember()
+	_history.append(before)
+	_future = []
 	faces = mixed
 	_index_groups()
 	return true

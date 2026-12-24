@@ -61,7 +61,19 @@ const LAYOUTS := {
 		"about": "Very long rows that open only from the two ends. One careless match can seal the middle.",
 		"blocks": [[0, 0, 0, 18, 4], [1, 2, 1, 16, 3], [2, 6, 2, 12, 2]],
 	},
+	# Small boards that open the Blast levels.
+	"petal": {"name": "Petal", "stars": 1, "about": "",
+		"blocks": [[0, 0, 0, 4, 4], [1, 2, 1, 2, 3], [2, 2, 2, 2, 1]]},
+	"hearth": {"name": "Hearth", "stars": 1, "about": "",
+		"blocks": [[0, 0, 0, 6, 4], [1, 2, 0, 4, 4], [2, 4, 1, 2, 3], [3, 4, 3, 2, 1]]},
+	"twins": {"name": "Twins", "stars": 1, "about": "",
+		"blocks": [[0, 0, 0, 4, 4], [1, 1, 1, 3, 3], [2, 1, 2, 3, 1], [0, 10, 0, 4, 4], [1, 11, 1, 3, 3], [2, 11, 2, 3, 1]]},
+	"lantern": {"name": "Lantern", "stars": 2, "about": "",
+		"blocks": [[0, 4, 0, 4, 1], [0, 2, 2, 6, 1], [0, 0, 4, 8, 2], [0, 2, 8, 6, 1], [0, 4, 10, 4, 1],
+			[1, 4, 2, 4, 4], [2, 5, 3, 3, 3], [3, 5, 5, 3, 1]]},
 }
+const BLAST_ORDER := ["petal", "hearth", "twins", "lantern", "courtyard", "four_winds", "butterfly", "bridge",
+	"turtle", "cross", "pyramid", "fortress", "great_wall"]
 const ORDER := ["courtyard", "four_winds", "butterfly", "bridge", "turtle", "cross", "pyramid", "fortress", "great_wall"]
 
 ## Flat grids for Four Rivers: columns x rows.
@@ -92,3 +104,18 @@ static func slots(id: String) -> Array:
 
 static func info(id: String) -> Dictionary:
 	return GRIDS[id] if GRIDS.has(id) else LAYOUTS[id]
+
+
+## Board and dealing difficulty of a Blast level. Boards grow over the first
+## levels and then come round in a fixed mixed-up order, with a hard one every
+## fifth level and the hardest every tenth.
+static func blast_level(n: int) -> Dictionary:
+	var at := n - 1
+	if at >= BLAST_ORDER.size():
+		at = 3 + (n * 7 + n / 10 * 3) % (BLAST_ORDER.size() - 3)
+	var level := 0 if n < 5 else 1
+	if n % 10 == 0:
+		level = 3
+	elif n % 5 == 0:
+		level = 2
+	return {"layout": BLAST_ORDER[at], "level": level}

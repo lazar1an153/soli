@@ -2,8 +2,6 @@ extends Node3D
 ## The 3D table: draws the tiles, animates them, and turns clicks into tiles.
 
 const TILE_MESH := preload("res://assets/tiles/tile.obj")
-const FACES := [preload("res://assets/tiles/faces.png"), preload("res://assets/tiles/faces_labels.png")]
-const NORMALS := [preload("res://assets/tiles/faces_normal.png"), preload("res://assets/tiles/faces_labels_normal.png")]
 const ATLAS := Vector2i(8, 6)
 const BLANK := 47
 const STEP := Vector3(0.51, 0.8, 0.662)       # half a tile across, a layer up, half a tile down
@@ -13,13 +11,26 @@ const BACKS := {"Jade": Color(0.05, 0.36, 0.22), "Bamboo": Color(0.72, 0.45, 0.1
 const TABLES := {"Green felt": Color(0.05, 0.25, 0.17), "Blue felt": Color(0.05, 0.13, 0.25),
 	"Burgundy": Color(0.24, 0.05, 0.08), "Charcoal": Color(0.09, 0.095, 0.1)}
 
-signal tile_clicked(tile: int)
-signal clacked                                # matched tiles have just met
+## Each style is a full set: tile pictures, tile colours and what's behind them.
+const STYLES := {
+	"Classic": {"faces": "res://assets/tiles/faces", "body": Color(0.86, 0.79, 0.64), "back": "Jade", "table": "Green felt"},
+	"Garden": {"faces": "res://assets/styles/garden", "body": Color(0.88, 0.84, 0.7), "back": Color(0.2, 0.5, 0.16), "table": "res://assets/styles/garden_table.jpg"},
+	"Ocean": {"faces": "res://assets/styles/ocean", "body": Color(0.8, 0.88, 0.9), "back": Color(0.03, 0.42, 0.55), "table": "res://assets/styles/ocean_table.jpg"},
+	"Blossom": {"faces": "res://assets/tiles/faces", "tint": Color(1.0, 0.95, 0.96), "body": Color(0.92, 0.77, 0.79), "back": Color(0.66, 0.2, 0.36), "table": "res://assets/styles/blossom_table.jpg"},
+	"Bakery": {"faces": "res://assets/styles/bakery", "body": Color(0.92, 0.82, 0.66), "back": Color(0.75, 0.3, 0.34), "table": "res://assets/styles/bakery_table.jpg"},
+	"Midnight": {"faces": "res://assets/styles/midnight", "body": Color(0.035, 0.04, 0.065), "back": Color(0.62, 0.4, 0.09), "table": "res://assets/styles/midnight_table.jpg"},
+}
 
-enum Look { PLAIN, SHADED, SELECTED }
+signal tile_clicked(tile: int)
+## Matched tiles have just met: where on screen, the combo, and whether a
+## bonus tile went off.
+signal clacked(at: Vector2, chain: int, big: bool)
+
+enum Look { PLAIN, SHADED, SELECTED, BONUS, BONUS_SHADED }
 
 var rules: RefCounted
 var labels := false
+var style := "Classic"
 var shade_blocked := true
 var quick := false                            # skip animations (tests)
 var effects := true                           # the full match animation
@@ -29,6 +40,7 @@ var selected := -1
 var _tiles: Array = []                        # MeshInstance3D per tile
 var _shown: Array = []                        # last [face, look] per tile
 var _moving := {}                             # tile -> Tween
+var _heading := {}                            # tile -> where refresh() last sent it
 var _glows := {}
 var _leaving := {}                            # tiles on their way off the table
 var _face_mats := {}
@@ -36,6 +48,8 @@ var _body := []
 var _back := []
 var _camera := Camera3D.new()
 var _table := MeshInstance3D.new()
+var _felt: NoiseTexture2D
+var _scenery := false
 var _tray := Node3D.new()
 var _line := MeshInstance3D.new()
 var _line_tween: Tween
@@ -74,10 +88,10 @@ func _ready() -> void:
 	add_child(_table)
 	add_child(_tray)
 	add_child(_line)
-	for look in 3:
-		_body.append(_plain_material(Color(0.86, 0.79, 0.64), look, 0.4))
-		_back.append(_plain_material(BACKS.Jade, look, 0.28))
-	set_table("Green felt")
+	for look in Look.size():
+		_body.append(_plain_material(Color.WHITE, look, 0.4))
+		_back.append(_plain_material(Color.WHITE, look, 0.28))
+	set_style("Classic")
 	get_viewport().size_changed.connect(frame_board)
 
 
@@ -89,37 +103,73 @@ func _plain_material(c: Color, look: int, rough: float) -> StandardMaterial3D:
 
 
 func _tint(m: StandardMaterial3D, c: Color, look: int) -> void:
-	m.albedo_color = c * [Color.WHITE, Color(0.66, 0.67, 0.7), Color(1.0, 0.86, 0.5)][look]
+	m.albedo_color = c * [Color.WHITE, Color(0.66, 0.67, 0.7), Color(1.0, 0.86, 0.5), Color(1.0, 0.8, 0.32), Color(0.72, 0.56, 0.24)][look]
 	if look == Look.SELECTED:
 		m.emission_enabled = true
 		m.emission = Color(0.35, 0.22, 0.02)
 
 
-func set_backs(name: String) -> void:
-	for look in 3:
-		_tint(_back[look], BACKS.get(name, BACKS.Jade), look)
+## `back` and `table` replace the style's own when they aren't empty.
+func set_style(name: String, back := "", table := "") -> void:
+	style = name if STYLES.has(name) else "Classic"
+	var st: Dictionary = STYLES[style]
+	var under = back if back != "" else st.back
+	for look in Look.size():
+		var bonus: bool = look >= Look.BONUS
+		_tint(_body[look], Color(0.95, 0.66, 0.16) if bonus else st.body, look % 3 if not bonus else 0)
+		if look == Look.BONUS_SHADED:
+			_body[look].albedo_color = Color(0.6, 0.42, 0.12)
+		_tint(_back[look], under if under is Color else BACKS.get(under, BACKS.Jade), look)
+	_set_table(table if table != "" else st.table)
+	_face_mats.clear()
+	_shown.fill(null)
+	refresh()
 
 
-func set_table(name: String) -> void:
-	var noise := FastNoiseLite.new()
-	noise.frequency = 0.35
-	noise.fractal_octaves = 2
-	var tex := NoiseTexture2D.new()
-	tex.width = 256
-	tex.height = 256
-	tex.seamless = true
-	tex.noise = noise
-	var ramp := Gradient.new()
-	ramp.set_color(0, Color(0.82, 0.82, 0.82))
-	ramp.set_color(1, Color(1.12, 1.12, 1.12))
-	tex.color_ramp = ramp
+func _set_table(name: String) -> void:
 	var m := StandardMaterial3D.new()
-	m.albedo_color = TABLES.get(name, TABLES["Green felt"])
-	m.albedo_texture = tex
-	m.uv1_scale = Vector3(40, 40, 1)
 	m.roughness = 1.0
 	m.metallic_specular = 0.1
+	_scenery = name.begins_with("res://")
+	if _scenery:
+		m.albedo_texture = load(name)
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	else:
+		if _felt == null:
+			var noise := FastNoiseLite.new()
+			noise.frequency = 0.35
+			noise.fractal_octaves = 2
+			_felt = NoiseTexture2D.new()
+			_felt.width = 256
+			_felt.height = 256
+			_felt.seamless = true
+			_felt.noise = noise
+			var ramp := Gradient.new()
+			ramp.set_color(0, Color(0.82, 0.82, 0.82))
+			ramp.set_color(1, Color(1.12, 1.12, 1.12))
+			_felt.color_ramp = ramp
+		m.albedo_color = TABLES.get(name, TABLES["Green felt"])
+		m.albedo_texture = _felt
 	_table.material_override = m
+	_fit_table()
+
+
+## Lays the table plane so that it just covers the view, which puts the whole
+## background picture on screen.
+func _fit_table() -> void:
+	var view := get_viewport().get_visible_rect().size
+	var box := Rect2()
+	for k in 4:
+		var corner := Vector2(view.x * (k % 2), view.y * (k / 2))
+		var from := _camera.project_ray_origin(corner)
+		var dir := _camera.project_ray_normal(corner)
+		var hit := from - dir * (from.y / dir.y) if absf(dir.y) > 0.01 else Vector3.ZERO
+		var p := Vector2(hit.x, hit.z)
+		box = Rect2(p, Vector2.ZERO) if k == 0 else box.expand(p)
+	box = box.grow(1.0)
+	_table.mesh.size = box.size
+	_table.position = Vector3(box.get_center().x, 0, box.get_center().y)
+	_table.material_override.uv1_scale = Vector3.ONE if _scenery else Vector3(box.size.x / 4, box.size.y / 4, 1)
 
 
 func set_labels(on: bool) -> void:
@@ -130,13 +180,21 @@ func set_labels(on: bool) -> void:
 
 
 func _face_material(face: int, look: int) -> StandardMaterial3D:
-	var key := face * 3 + look
+	var key := face * Look.size() + look
 	if not _face_mats.has(key):
-		var m := _plain_material(Color(0.98, 0.98, 0.98), look, 0.45)
-		m.albedo_texture = FACES[int(labels)]
-		m.normal_enabled = true
-		m.normal_texture = NORMALS[int(labels)]
-		m.normal_scale = 0.8
+		var st: Dictionary = STYLES[style]
+		var classic: bool = st.faces == "res://assets/tiles/faces"
+		var path: String = st.faces + ("_labels" if classic and labels else "")
+		var m := _plain_material(st.get("tint", Color.WHITE) * 0.98, look, 0.45)
+		m.albedo_color.a = 1.0
+		m.albedo_texture = load(path + ".png")
+		if classic:
+			m.normal_enabled = true
+			m.normal_texture = load(path + "_normal.png")
+			m.normal_scale = 0.8
+		if style == "Midnight" and look >= Look.BONUS:
+			m.emission_enabled = true
+			m.emission = Color(0.3, 0.19, 0.02) if look == Look.BONUS else Color(0.12, 0.08, 0.01)
 		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 		m.uv1_scale = Vector3(1.0 / ATLAS.x, 1.0 / ATLAS.y, 1)
 		m.uv1_offset = Vector3(float(face % ATLAS.x) / ATLAS.x, float(face / ATLAS.x) / ATLAS.y, 0)
@@ -152,20 +210,26 @@ func show_board(r: RefCounted) -> void:
 	for t in _moving.values():
 		t.kill()
 	_moving.clear()
+	_heading.clear()
 	_leaving.clear()
 	for t in _tiles:
 		t.queue_free()
 	_tiles = []
 	_shown = []
+	_camera.h_offset = 0.0
 	var top := Vector3i.ZERO
 	for s in rules.slots:
 		top = Vector3i(maxi(top.x, s.x), maxi(top.y, s.y), maxi(top.z, s.z))
 	_origin = Vector3(-top.x * STEP.x / 2, 0, -top.y * STEP.z / 2)
 	_tray_z = top.y * STEP.z / 2 + 1.75
+	if rules.variant == rules.Variant_.BLAST:
+		_tray_z = -top.y * STEP.z / 2 - 2.05 - top.z * 0.36        # behind, clear of the stacks
 	for i in rules.slots.size():
 		var n := MeshInstance3D.new()
 		n.mesh = TILE_MESH
 		add_child(n)
+		if rules.bonus.size() > i and rules.bonus[i]:
+			n.add_child(_star())
 		_tiles.append(n)
 		_shown.append(null)
 	_build_tray()
@@ -186,10 +250,21 @@ func show_board(r: RefCounted) -> void:
 		_track(i, tw)
 
 
+## The badge on a bonus tile.
+func _star() -> MeshInstance3D:
+	var q := MeshInstance3D.new()
+	q.mesh = QuadMesh.new()
+	q.mesh.size = Vector2(0.4, 0.4)
+	q.material_override = _glow_material(preload("res://assets/styles/bonus.png"), Color.WHITE)
+	q.rotation.x = -PI / 2
+	q.position = Vector3(0.27, 0.815, -0.42)
+	return q
+
+
 func _build_tray() -> void:
 	for c in _tray.get_children():
 		c.queue_free()
-	_tray.visible = rules.variant == rules.Variant_.TRAY
+	_tray.visible = rules.tray_size() > 0
 	if not _tray.visible:
 		return
 	var wood := StandardMaterial3D.new()
@@ -198,13 +273,13 @@ func _build_tray() -> void:
 	var inlay := StandardMaterial3D.new()
 	inlay.albedo_color = Color(0.09, 0.05, 0.03)
 	inlay.roughness = 0.9
-	var w: float = rules.TRAY_SIZE * 1.1
+	var w: float = rules.tray_size() * 1.1
 	for b in [[Vector3(w + 0.5, 0.12, 1.85), Vector3(0, 0.06, 0), wood],
 			[Vector3(w + 0.5, 0.34, 0.16), Vector3(0, 0.17, -0.85), wood], [Vector3(w + 0.5, 0.34, 0.16), Vector3(0, 0.17, 0.85), wood],
 			[Vector3(0.16, 0.34, 1.85), Vector3(-w / 2 - 0.18, 0.17, 0), wood], [Vector3(0.16, 0.34, 1.85), Vector3(w / 2 + 0.18, 0.17, 0), wood]]:
 		_box(b[0], b[1], b[2])
-	for k in rules.TRAY_SIZE:
-		_box(Vector3(1.02, 0.02, 1.34), Vector3((k - 3) * 1.1, 0.125, 0), inlay)
+	for k in rules.tray_size():
+		_box(Vector3(1.02, 0.02, 1.34), Vector3(_space(k), 0.125, 0), inlay)
 	_tray.position = Vector3(0, 0, _tray_z)
 
 
@@ -218,11 +293,15 @@ func _box(size: Vector3, at: Vector3, m: Material) -> void:
 	_tray.add_child(n)
 
 
+func _space(k: int) -> float:
+	return (k - (rules.tray_size() - 1) / 2.0) * 1.1
+
+
 ## Where a tile rests, on the board or in the tray.
 func place(i: int) -> Vector3:
 	var k: int = rules.tray.find(i)
 	if k >= 0:
-		return Vector3((k - 3) * 1.1, 0.13, _tray_z)
+		return Vector3(_space(k), 0.13, _tray_z)
 	var s: Vector3i = rules.slots[i]
 	return _origin + Vector3(s.x, s.z, s.y) * STEP
 
@@ -237,8 +316,9 @@ func frame_board() -> void:
 		for c in [Vector3(-0.5, 0, -0.65), Vector3(0.5, 0, -0.65), Vector3(-0.5, 0, 0.65), Vector3(0.5, 0, 0.65)]:
 			pts.append(p + c)
 			pts.append(p + c + Vector3(0, 0.8, 0))
-	if rules.variant == rules.Variant_.TRAY:
-		for x in [-4.2, 4.2]:
+	if rules.tray_size() > 0:
+		var half: float = rules.tray_size() * 0.55 + 0.35
+		for x in [-half, half]:
 			for z in [-0.95, 0.95]:
 				pts.append(Vector3(x, 0.2, _tray_z + z))
 	var view := get_viewport().get_visible_rect().size
@@ -267,6 +347,7 @@ func frame_board() -> void:
 			bottom = minf(bottom, v)
 		at.y += ((top + bottom) - (hi + lo)) / 2 * dist * tan_y
 	_camera.position = b.x * at.x + b.y * at.y + b.z * dist
+	_fit_table()
 
 
 # --- Keeping up with the game -------------------------------------------------
@@ -307,6 +388,8 @@ func refresh(animate := true) -> void:
 		if rules.variant == rules.Variant_.HIDDEN and not open:
 			face = BLANK
 		var look := Look.PLAIN if open or not shade_blocked else Look.SHADED
+		if rules.bonus.size() > i and rules.bonus[i]:
+			look = Look.BONUS if look == Look.PLAIN else Look.BONUS_SHADED
 		if i == selected:
 			look = Look.SELECTED
 		if _shown[i] != [face, look]:
@@ -321,6 +404,9 @@ func refresh(animate := true) -> void:
 			_tiles[i].scale = Vector3.ONE
 			_tiles[i].rotation = Vector3.ZERO
 			_tiles[i].position = to
+		elif _heading.get(i, to) != to and _moving.has(i) and _tiles[i].position.is_equal_approx(to):
+			_stop(i)                               # called back before it set off
+			_heading.erase(i)
 		elif not _tiles[i].position.is_equal_approx(to):
 			if quick or not animate:
 				_tiles[i].position = to
@@ -334,12 +420,13 @@ func refresh(animate := true) -> void:
 				else:
 					tw.tween_property(_tiles[i], "position", to, 0.09)
 				_track(i, tw)
+				_heading[i] = to
 
 
 ## Takes matched tiles off the table: they fly up to face the player, clack
 ## together in a burst of sparks and spin away. Call after the rules have
 ## removed them. `chain` makes the burst grow with quick matches in a row.
-func take_away(tiles: Array, wait := 0.0, chain := 1) -> void:
+func take_away(tiles: Array, wait := 0.0, chain := 1, big := false) -> void:
 	if quick:
 		return
 	var order := tiles.duplicate()
@@ -359,7 +446,7 @@ func take_away(tiles: Array, wait := 0.0, chain := 1) -> void:
 			tw.tween_interval(wait)
 		if not effects:
 			if k == 0:
-				tw.tween_callback(clacked.emit)
+				tw.tween_callback(func(): clacked.emit(_camera.unproject_position(middle), chain, big))
 			tw.tween_property(n, "position", n.position + Vector3(0, 1.2, 0), 0.14)
 			tw.tween_property(n, "scale", Vector3.ONE * 0.05, 0.1)
 			tw.tween_callback(n.hide)
@@ -376,8 +463,11 @@ func take_away(tiles: Array, wait := 0.0, chain := 1) -> void:
 		tw.parallel().tween_property(n, "rotation", Vector3(lean, 0, 0), 0.09)
 		if k == 0:
 			tw.tween_callback(func():
-				clacked.emit()
-				_burst(middle, color, chain))
+				clacked.emit(_camera.unproject_position(middle), chain, big)
+				_burst(middle, color, chain)
+				if big:
+					_burst(middle, Color(1.0, 0.66, 0.08), 40)
+					_shake_view())
 		tw.tween_property(n, "scale", Vector3.ONE * 1.42, 0.05)
 		tw.tween_property(n, "scale", Vector3.ONE * 1.25, 0.07)
 		# ...and away in a spin.
@@ -386,6 +476,12 @@ func take_away(tiles: Array, wait := 0.0, chain := 1) -> void:
 		tw.parallel().tween_property(n, "scale", Vector3.ONE * 0.04, 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.tween_callback(n.hide)
 		_track(i, tw)
+
+
+func _shake_view() -> void:
+	var tw := create_tween()
+	for d in [0.16, -0.13, 0.09, -0.05, 0.0]:
+		tw.tween_property(_camera, "h_offset", d, 0.045)
 
 
 static func _spark_color(face: int) -> Color:
@@ -401,7 +497,7 @@ func _burst(at: Vector3, color: Color, chain: int) -> void:
 	fx.basis = _camera.basis
 	fx.position = at
 	add_child(fx)
-	var power := clampf(0.8 + chain * 0.05, 0.85, 1.5)
+	var power := clampf(0.8 + chain * 0.05, 0.85, 2.0)
 	var tw := fx.create_tween().set_parallel()
 	for part in [[_glow_texture(false), Color(1, 0.86, 0.45, 1.0), 6.5, 0.34], [_glow_texture(true), color, 9.5, 0.46]]:
 		var q := MeshInstance3D.new()
@@ -473,7 +569,7 @@ func _glow_texture(ring: bool) -> Texture2D:
 
 
 ## Sends a tile to the tray spot where it completes a set, then clears the set.
-func clear_triple(tiles: Array, last_from: int, chain := 1) -> void:
+func clear_triple(tiles: Array, last_from: int, chain := 1, big := false) -> void:
 	if quick:
 		return
 	var spot := Vector3.ZERO
@@ -484,7 +580,7 @@ func clear_triple(tiles: Array, last_from: int, chain := 1) -> void:
 	var tw := create_tween()
 	tw.tween_property(_tiles[last_from], "position", spot + Vector3(0, 0.9, 0), 0.18).set_trans(Tween.TRANS_SINE)
 	_track(last_from, tw)
-	tw.finished.connect(func(): take_away(tiles, 0.0, chain))
+	tw.finished.connect(func(): take_away(tiles, 0.0, chain, big))
 	for i in tiles:
 		if i != last_from:
 			var hold := create_tween()
@@ -556,6 +652,13 @@ func tile_at(screen: Vector2) -> int:
 			best_d = from.distance_squared_to(hit)
 			best = i
 	return best
+
+
+## The first screen line below the Blast tray, or 0 without one.
+func below_tray() -> float:
+	if rules == null or rules.variant != rules.Variant_.BLAST:
+		return 0.0
+	return _camera.unproject_position(Vector3(0, 0, _tray_z + 1.0)).y
 
 
 func screen_position(i: int) -> Vector2:

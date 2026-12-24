@@ -73,6 +73,16 @@ func _check_picture() -> void:
 	check(felt.g > felt.r and felt.g > felt.b and felt.get_luminance() < 0.4, "the table is drawn (%s)" % felt)
 
 
+## Picks tiles that don't match until the Blast tray is full.
+func _fill_tray() -> void:
+	while not main.rules.is_stuck():
+		for i in main.rules.slots.size():
+			if main.rules.is_free(i) and not main.rules.tray.any(func(t): return main.rules.matches(t, i)):
+				click(i)
+				break
+	await get_tree().process_frame
+
+
 func _run() -> void:
 	print("Soli Mahjong %s on %s %s, %s, scale %s" % [ProjectSettings.get_setting("application/config/version"),
 		OS.get_name(), Engine.get_architecture_name(), RenderingServer.get_video_adapter_name(), get_window().content_scale_factor])
@@ -86,8 +96,8 @@ func _run() -> void:
 	main.show_options()
 	await shot("3_options")
 	main.close_overlay()
-	for v in 4:
-		await deal(v, "small" if v == 3 else "courtyard", Rules.Level.EASY)
+	for v in 5:
+		await deal(v, "small" if v == 3 else "courtyard", Rules.Level.EASY, 3 if v == 4 else 7)
 		var guard := 0
 		while not main.over and guard < 300:
 			guard += 1
@@ -96,17 +106,71 @@ func _run() -> void:
 				break
 			var before: int = main.rules.remaining
 			for i in h:
-				click(i)
+				if main.rules.alive[i]:             # it may be waiting in the tray
+					click(i)
 			check(main.rules.remaining < before, "a click plays the move") if main.rules.remaining >= before else null
 			if guard == 14:
 				await shot("4_variant_%d" % v)
 		check(main.rules.is_won(), "%s is won by clicking" % main.Records.VARIANTS[v])
+		check(main.score > 0, "and it scored %d" % main.score)
 		main.close_overlay()
 		if OS.get_cmdline_user_args().has("--short"):
 			main.quit_game(1 if fails else 0)
 			return
+	check(main.records.stat(4, "level") == 4, "winning Blast level 3 opens level 4")
+	main.records._bump(4, "level", 27)
+	main.records.set_setting("last", [4, "turtle", 0])
+	main.show_new_game()
+	await shot("9_blast_levels")
+	main.close_overlay()
+
+	# Losing in Blast: fill the tray, then shuffle out of it, and lose for good.
+	await deal(4, "", 0, 27)
+	await _fill_tray()
+	check(main.rules.is_stuck() and main._overlay != null and not main.over, "a full tray stops the game")
+	await shot("9_blast_full")
+	main.undo()
+	check(main.rules.tray.size() == 3, "undo takes the last tile back")
+	main.close_overlay()
+	await _fill_tray()
+	main.shuffle()
+	check(main.rules.tray.is_empty() and not main.rules.is_stuck(), "shuffle empties the tray")
+	main.close_overlay()
+	main.shuffles_used = 3
+	await _fill_tray()
+	main.restart()
+	check(main.rules.tray.is_empty() and main.score == 0 and not main.over, "trying again starts the level over")
+
+	# Near the end of a Blast level it offers to clear the rest, and does.
+	main.close_overlay()
+	await deal(4, "", 0, 2)
+	while not main.rules.victory_assured(300) and not main.rules.is_stuck():
+		var h: Array = main.rules.hint(20)
+		main._play([h[0] if main.rules.alive[h[0]] else h[1]])
+	var few: int = main.rules.remaining
+	main.testing = false
+	main._check_assured()
+	await rest(2.0)
+	check(main._finish_button.visible and few > 0, "Blast offers to finish with %d tiles left" % few)
+	main.start_finishing()
+	var spent := 0.0
+	while not main.over and spent < 12.0:
+		await get_tree().process_frame
+		spent += get_process_delta_time()
+	main.testing = true
+	check(main.rules.is_won(), "and finishes")
+
+	# Every style, on a real board.
+	main.close_overlay()
+	for n in main.BLAST_STYLES.size():
+		await deal(4, "", 0, n + 4)
+		for k in 3:
+			var h: Array = main.rules.hint(5)
+			click(h[0])
+		await shot("style_%d_%s" % [n, main.board.style])
+
 	check(main.records.stat(0, "won") == 1, "the win is on file")
-	check(main.records.quickest(0).size() == 3, "the quickest game is on file")
+	check(main.records.quickest(0).size() == 4, "the quickest game is on file")
 
 	# Assured victory, under each of the three settings.
 	for mode in [main.Finish.OFF, main.Finish.AUTO, main.Finish.ASK]:
@@ -162,14 +226,17 @@ func _run() -> void:
 
 	# The same with animations on: everything has to come to rest in place.
 	main.board.quick = false
-	for v in [0, 2, 3]:
+	for v in [0, 2, 3, 4]:
 		await deal(v, "small" if v == 3 else "courtyard", Rules.Level.EASY, 11)
 		await rest(1.2)
 		for k in 8:
 			var h: Array = main.rules.hint(5)
 			for i in h:
-				click(i)
+				if main.rules.alive[i]:
+					click(i)
 			await rest(0.05)
+			if k == 5:
+				await shot("combo_%d" % v)
 		main.undo()
 		main.undo()
 		main.redo()

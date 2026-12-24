@@ -13,6 +13,7 @@ const VARIANT_ABOUT := [
 	"Classic rules, but blocked tiles are face down. You see a tile only once it is free, so you plan with memory and luck.",
 	"Any uncovered tile goes into a tray with seven spaces. Three of a kind clear. Fill the tray and you lose.",
 	"A flat grid, also known as Shisen-Sho. Connect two identical tiles with a line through empty space that turns at most twice.",
+	"Numbered levels that grow harder. Tap a free tile and it waits in a tray with four spaces until you tap its partner. Fill the tray and the level is lost. Gold tiles blast more pairs off the board, and quick matches build combos.",
 ]
 const LEVEL_ABOUT := [
 	"Forgiving deals, where matching sets open up together. Unlimited hints and shuffles.",
@@ -34,6 +35,12 @@ const LEVEL_ABOUT_RIVERS := [
 ]
 const HINTS := [-1, 5, 2, 0]
 const SHUFFLES := [-1, 2, 1, 0]
+const BLAST_HINTS := 5
+const BLAST_SHUFFLES := 3
+## In Blast every level brings the next of these styles, unless switched off.
+const BLAST_STYLES := ["Garden", "Ocean", "Classic", "Blossom", "Bakery", "Midnight"]
+const CALLOUTS := {3: "Nice!", 5: "Great!", 8: "Excellent!", 12: "Amazing!", 16: "Incredible!", 20: "Unbelievable!"}
+const TUNE := [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]      # semitones, one step per combo
 enum Finish { AUTO, ASK, OFF }
 
 var rules: RefCounted
@@ -48,6 +55,7 @@ var hints_used := 0
 var shuffles_used := 0
 var chain := 0
 var best_chain := 0
+var score := 0
 var since_match := 0.0
 var finishing := false
 var assured := false
@@ -62,6 +70,12 @@ var _dealing := false
 var _ask_after_deal := false          # open the New Game dialog at launch
 var _finish_wait := 0.0
 var _auto_moves := 0
+var _finish_taps: Array = []          # Blast: the rest of the pair being cleared
+var _scores := {}                     # move count -> score, so undo takes points back
+var _called := 0                      # the combo last called out
+var _callout: Control
+var _chimes: Array = []
+var _styled: Array = []               # style, tile back and table now showing
 var _root := Control.new()
 var _overlay: Control
 var _overlay_closable := true
@@ -70,6 +84,8 @@ var _title: Label
 var _clock: Label
 var _left: Label
 var _status: Label
+var _score: Label
+var _combo_bar: ColorRect
 var _toast: Label
 var _toast_tween: Tween
 var _finish_button: Button
@@ -83,12 +99,17 @@ func _ready() -> void:
 		records.path = "user://smoke_test.cfg"
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(records.path))
 	records.load_file()
+	# Before styles came along these two were counted without "From the style".
+	for k in [["backs", "style_back"], ["table", "style_table"]]:
+		if records.setting(k[1], -1) < 0:
+			var old: int = records.setting(k[0], 0)
+			records.set_setting(k[1], old + 1 if old > 0 else 0)
 	_fit_window()
 	board = Board.new()
 	board.quick = testing
 	add_child(board)
 	board.tile_clicked.connect(_on_tile_clicked)
-	board.clacked.connect(func(): play("pair"))
+	board.clacked.connect(_on_clacked)
 	_build_ui()
 	_build_menu()
 	_load_sounds()
@@ -102,7 +123,8 @@ func _ready() -> void:
 	if not _resume():
 		var last: Array = records.setting("last", [0, "turtle", Rules.Level.EASY])
 		_ask_after_deal = true
-		new_game(last[0], last[1], last[2], randi_range(1, 999999))
+		new_game(last[0], last[1], last[2],
+			records.stat(last[0], "level") if last[0] == Rules.Variant_.BLAST else randi_range(1, 999999))
 
 
 ## Retina Macs report two pixels per point; scale the window and interface.
@@ -145,17 +167,29 @@ func _build_ui() -> void:
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_left = UI.label("", 15, UI.MUTED)
+	_score = UI.label("0 pts", 18, UI.IVORY)
+	_score.tooltip_text = "Score: 100 for a match, times the combo"
+	_score.mouse_filter = Control.MOUSE_FILTER_STOP
 	_clock = UI.label("0:00", 21, UI.GOLD)
 	_clock.custom_minimum_size.x = 74
 	_clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	var right := [_left, _clock]
+	var right := [_left, _score, _clock]
 	for b in [["records", "Records", show_records], ["options", "Options", show_options], ["help", "Help", show_help]]:
 		_buttons[b[0]] = UI.button(b[1], b[2])
 		_buttons[b[0]].focus_mode = Control.FOCUS_NONE
 		right.append(_buttons[b[0]])
 	bar.add_child(UI.row([_buttons.new, _buttons.undo, _buttons.redo, _buttons.hint, _buttons.shuffle, _title] + right))
 
-	_status = UI.label("", 14, Color(UI.IVORY, 0.72))
+	# Runs down while the combo can still be kept going.
+	_combo_bar = ColorRect.new()
+	_combo_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_combo_bar.visible = false
+	bar.resized.connect(func(): _combo_bar.position.y = bar.size.y)
+	_root.add_child(_combo_bar)
+
+	_status = UI.label("", 14, Color(UI.IVORY, 0.85))
+	_status.add_theme_constant_override("outline_size", 5)
+	_status.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.55))
 	_status.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	_status.offset_top = -38
 	_status.offset_bottom = -12
@@ -254,7 +288,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _load_sounds() -> void:
-	for s in [["pick", ["pick_1", "pick_2"]], ["pair", ["pair_1", "pair_2", "pair_3"]], ["shuffle", ["shuffle_1"]], ["win", ["win_1"]], ["wrong", ["wrong"]]]:
+	for s in [["pick", ["pick_1", "pick_2"]], ["pair", ["pair_1", "pair_2", "pair_3"]], ["shuffle", ["shuffle_1"]], ["win", ["win_1"]], ["wrong", ["wrong"]],
+			["callout", ["callout"]], ["blast", ["blast"]], ["fanfare", ["fanfare"]], ["lose", ["lose"]]]:
 		var r := AudioStreamRandomizer.new()
 		r.random_pitch = 1.08
 		for f in s[1]:
@@ -264,6 +299,12 @@ func _load_sounds() -> void:
 		p.max_polyphony = 6
 		add_child(p)
 		_sounds[s[0]] = p
+	# Several players, so that a new note doesn't bend the ones still ringing.
+	for i in 5:
+		var c := AudioStreamPlayer.new()
+		c.stream = load("res://assets/sounds/chime.ogg")
+		add_child(c)
+		_chimes.append(c)
 
 
 func play(sound: String, volume := 0.0) -> void:
@@ -272,9 +313,69 @@ func play(sound: String, volume := 0.0) -> void:
 		_sounds[sound].play()
 
 
+## Climbs a scale as the combo grows.
+func _chime(combo: int) -> void:
+	if records.setting("sound", true) and not testing:
+		var c: AudioStreamPlayer = _chimes.pop_front()
+		_chimes.append(c)
+		c.pitch_scale = pow(2.0, TUNE[clampi(combo - 1, 0, TUNE.size() - 1)] / 12.0)
+		c.volume_db = -5.0
+		c.play()
+
+
+## Matched tiles have met: sounds, points and praise.
+func _on_clacked(at: Vector2, combo: int, big: bool) -> void:
+	play("pair")
+	if big:
+		play("blast")
+	if combo < 1:
+		return
+	_chime(combo)
+	_float_text(at, "+%s" % Records.commas(100 * combo), "Combo ×%d" % combo if combo > 1 else "", 30 + mini(combo, 12))
+	if combo == _called:
+		return                                  # more pairs from the same blast
+	_called = combo
+	var word: String = CALLOUTS.get(combo, "Unbelievable!" if combo > 20 and combo % 10 == 0 else "")
+	if word == "" and big:
+		word = "Blast!"
+	if word != "":
+		play("callout", -3.0)
+		if is_instance_valid(_callout):
+			_callout.queue_free()
+		_callout = _float_text(Vector2(_root.size.x / 2, _root.size.y * 0.42), word, "", 84, 1.1)
+
+
+## Words that pop up at a point, drift upwards and fade.
+func _float_text(at: Vector2, text: String, under: String, size: int, seconds := 0.75) -> Control:
+	var lines: Array = []
+	for part in [[text, size, UI.GOLD.lightened(0.15)], [under, 19, Color.WHITE]]:
+		if part[0] != "":
+			var l := UI.label(part[0], part[1], part[2])
+			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			l.add_theme_constant_override("outline_size", 6 + part[1] / 6)
+			l.add_theme_color_override("font_outline_color", Color(0.24, 0.08, 0.02, 0.9))
+			lines.append(l)
+	var box := UI.column(lines, -4)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.z_index = 20
+	_root.add_child(box)
+	box.size = box.get_combined_minimum_size()
+	var room := _root.size - box.size - Vector2(8, 40)
+	box.position = (at - box.size / 2).clamp(Vector2(8, 70), Vector2(maxf(room.x, 8), maxf(room.y, 70)))
+	box.pivot_offset = box.size / 2
+	box.scale = Vector2.ONE * 0.3
+	var tw := box.create_tween()
+	tw.tween_property(box, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(box, "position:y", box.position.y - 34, seconds)
+	tw.parallel().tween_property(box, "modulate:a", 0.0, 0.3).set_delay(seconds - 0.3)
+	tw.tween_callback(box.queue_free)
+	return box
+
+
 func toast(text: String) -> void:
 	_toast.text = text
 	_toast.reset_size()
+	_toast.position.y = maxf(82, board.below_tray() + 2)      # keep the tray in sight
 	_toast.position.x = (_root.size.x - _toast.size.x) / 2
 	if _toast_tween:
 		_toast_tween.kill()
@@ -294,7 +395,13 @@ func new_game(variant: int, layout: String, level: int, number: int) -> void:
 	finishing = false
 	assured = false
 	_status.text = "Shuffling the tiles..."
-	records.set_setting("last", [variant, layout, level])
+	if variant == Rules.Variant_.BLAST:
+		var was: Array = records.setting("last", [0, "turtle", 0])
+		records.set_setting("last", [variant, was[1], was[2]])     # Blast picks its own boards
+		layout = Layouts.blast_level(number).layout
+		level = Layouts.blast_level(number).level
+	else:
+		records.set_setting("last", [variant, layout, level])
 	var fresh := Rules.new()
 	# Hard deals are picked from many, so deal off the main thread.
 	_deal_task = WorkerThreadPool.add_task(func():
@@ -312,6 +419,8 @@ func _begin(fresh: RefCounted) -> void:
 	shuffles_used = 0
 	chain = 0
 	best_chain = 0
+	score = 0
+	_scores = {0: 0}
 	_auto_moves = 0
 	_start_board()
 	records.save_game({})
@@ -328,6 +437,7 @@ func _start_board() -> void:
 	assured = false
 	assured_declined = false
 	fireworks.stop()
+	_apply_style()
 	board.show_board(rules)
 	_changed()
 
@@ -344,6 +454,8 @@ func _resume() -> bool:
 	hints_used = s.hints
 	shuffles_used = s.shuffles
 	best_chain = s.chain
+	score = s.get("score", 0)
+	_scores = {0: score}
 	_start_board()
 	running = true
 	toast("Welcome back. Your game is where you left it.")
@@ -353,7 +465,7 @@ func _resume() -> bool:
 func _save_progress() -> void:
 	if rules and running and not over and not testing:
 		records.save_game({"rules": rules.to_save(), "elapsed": elapsed, "hints": hints_used,
-			"shuffles": shuffles_used, "chain": best_chain})
+			"shuffles": shuffles_used, "chain": best_chain, "score": score})
 
 
 ## Leaving a game you had started ends a winning streak.
@@ -364,7 +476,10 @@ func _count_abandoned() -> void:
 
 
 func next_deal() -> void:
-	if rules:
+	if rules and rules.variant == Rules.Variant_.BLAST:
+		new_game(rules.variant, "", 0, mini(rules.deal_number + 1, records.stat(rules.variant, "level")))
+		close_overlay()
+	elif rules:
 		new_game(rules.variant, rules.layout, rules.level, randi_range(1, 999999))
 		close_overlay()
 
@@ -381,6 +496,9 @@ func restart() -> void:
 		return
 	rules.restart()
 	over = false
+	chain = 0
+	score = 0
+	_scores = {0: 0}
 	running = elapsed > 0.0
 	assured = false
 	assured_declined = false
@@ -399,12 +517,15 @@ func _on_tile_clicked(i: int) -> void:
 	if i < 0:
 		_select(-1)
 		return
+	if rules.is_stuck():
+		show_stuck()
+		return
 	if not rules.is_free(i):
 		board.shake(i)
 		play("wrong")
 		toast("That tile is covered" if rules.variant == Rules.Variant_.TRAY else "That tile is blocked")
 		return
-	if rules.variant == Rules.Variant_.TRAY:
+	if rules.tray_size() > 0:
 		_play([i])
 		return
 	var a: int = board.selected
@@ -431,24 +552,38 @@ func _select(i: int) -> void:
 	board.refresh()
 
 
-## Carries out a legal move: two tiles, or one for the tray.
+## Carries out a legal move: two tiles, or one for a tray.
 func _play(tiles: Array) -> void:
 	_first_move()
 	board.selected = -1
-	if rules.variant == Rules.Variant_.TRAY:
+	if rules.variant == Rules.Variant_.BLAST:
+		var pairs: Array = rules.tap(tiles[0])
+		if pairs.is_empty():
+			_picked()
+		else:
+			var combo := _count_chain(pairs.size())
+			board.clear_triple(pairs[0], tiles[0], combo, pairs.size() > 1)
+			for k in range(1, pairs.size()):
+				board.take_away(pairs[k], 0.35 + 0.16 * k, combo)
+	elif rules.variant == Rules.Variant_.TRAY:
 		var cleared: Array = rules.take_to_tray(tiles[0])
 		if cleared.is_empty():
-			play("pick")
+			_picked()
 		else:
-			_count_chain()
-			board.clear_triple(cleared, tiles[0], chain)
+			board.clear_triple(cleared, tiles[0], _count_chain())
 	else:
 		if rules.variant == Rules.Variant_.RIVERS:
 			board.draw_path(rules.river_path(tiles[0], tiles[1]))
 		rules.take_pair(tiles[0], tiles[1])
-		_count_chain()
-		board.take_away(tiles, 0.12 if rules.variant == Rules.Variant_.RIVERS else 0.0, chain)
+		board.take_away(tiles, 0.12 if rules.variant == Rules.Variant_.RIVERS else 0.0, _count_chain())
+	_scores[rules.move_count()] = score
 	_changed()
+
+
+func _picked() -> void:
+	play("pick")
+	if rules.tray.size() == rules.tray_size() - 1 and not finishing:
+		toast("One space left in the tray")
 
 
 func _first_move() -> void:
@@ -460,14 +595,18 @@ func _first_move() -> void:
 		records.game_started(rules.variant)
 
 
-func _count_chain() -> void:
+## Scores a match and returns the combo it reached, or 0 while finishing.
+func _count_chain(matches := 1) -> int:
 	if finishing:
-		return
-	chain = chain + 1 if since_match <= Records.CHAIN_SECONDS else 1
+		score += 100 * matches
+		return 0
+	chain = chain + 1 if chain > 0 and since_match <= Records.CHAIN_SECONDS else 1
+	if chain == 1:
+		_called = 0
 	since_match = 0.0
 	best_chain = maxi(best_chain, chain)
-	if chain in [5, 10, 15, 20, 30, 40, 50, 60, 70]:
-		toast("Quick chain: %d matches" % chain)
+	score += 100 * chain * matches
+	return chain
 
 
 ## Everything that follows from the board having changed.
@@ -480,7 +619,7 @@ func _changed() -> void:
 		_won()
 	elif rules.is_stuck():
 		finishing = false
-		over = rules.variant == Rules.Variant_.TRAY and not _can_undo()
+		over = rules.tray_size() > 0 and not _can_undo() and not _allowed(_shuffle_limit(), shuffles_used)
 		if over:
 			records.game_lost(rules.variant)
 			records.save_game({})
@@ -500,7 +639,8 @@ func _after(seconds: float, what: Callable) -> void:
 
 
 func _can_undo() -> bool:
-	return rules != null and rules.level != Rules.Level.EXPERT and rules.can_undo()
+	return rules != null and rules.can_undo() \
+		and (rules.level != Rules.Level.EXPERT or rules.variant == Rules.Variant_.BLAST)
 
 
 func undo() -> void:
@@ -508,6 +648,8 @@ func undo() -> void:
 		return
 	rules.undo()
 	over = false
+	chain = 0
+	score = _scores.get(rules.move_count(), 0)
 	board.selected = -1
 	play("pick", -6.0)
 	_changed()
@@ -516,6 +658,8 @@ func undo() -> void:
 func redo() -> void:
 	if _dealing or finishing or over or rules == null or not rules.redo():
 		return
+	chain = 0
+	score = _scores.get(rules.move_count(), score)
 	board.selected = -1
 	play("pick", -6.0)
 	_changed()
@@ -525,10 +669,21 @@ func _allowed(limit: int, used: int) -> bool:
 	return limit < 0 or used < limit
 
 
+func _hint_limit() -> int:
+	return BLAST_HINTS if rules.variant == Rules.Variant_.BLAST else HINTS[rules.level]
+
+
+func _shuffle_limit() -> int:
+	match rules.variant:
+		Rules.Variant_.BLAST: return BLAST_SHUFFLES
+		Rules.Variant_.TRAY: return 0
+	return SHUFFLES[rules.level]
+
+
 func hint() -> void:
 	if rules == null or over or _dealing or finishing or _overlay:
 		return
-	if not _allowed(HINTS[rules.level], hints_used):
+	if not _allowed(_hint_limit(), hints_used):
 		toast("No hints left on this level")
 		return
 	var h: Array = rules.hint()
@@ -544,7 +699,7 @@ func hint() -> void:
 func shuffle() -> void:
 	if rules == null or over or _dealing or finishing or rules.variant == Rules.Variant_.TRAY:
 		return
-	if not _allowed(SHUFFLES[rules.level], shuffles_used):
+	if not _allowed(_shuffle_limit(), shuffles_used):
 		toast("No shuffles left on this level")
 		return
 	if not rules.shuffle_rest(hash([rules.deal_number, shuffles_used, rules.remaining])):
@@ -552,6 +707,7 @@ func shuffle() -> void:
 		return
 	_first_move()
 	shuffles_used += 1
+	_scores[rules.move_count()] = score
 	board.selected = -1
 	play("shuffle")
 	close_overlay()
@@ -597,10 +753,11 @@ func start_finishing() -> void:
 		toast("Not yet: this game can still be lost")
 		return
 	finishing = true
+	_finish_taps = []
 	_finish_wait = 0.45
 	board.selected = -1
 	board.refresh()
-	toast("You can't lose from here. Finishing for you...")
+	toast(("The rest is easy." if rules.variant == Rules.Variant_.BLAST else "You can't lose from here.") + " Finishing for you...")
 	_update_ui()
 
 
@@ -617,7 +774,11 @@ func stop_finishing() -> void:
 
 func _finish_step() -> void:
 	_auto_moves += 1
-	if rules.variant == Rules.Variant_.TRAY:
+	if rules.variant == Rules.Variant_.BLAST:
+		if _finish_taps.is_empty():
+			_finish_taps = rules.finish_taps()
+		_play([_finish_taps.pop_front()])
+	elif rules.variant == Rules.Variant_.TRAY:
 		_play([rules._tray_choice(rules.alive, rules._tray_counts(), RandomNumberGenerator.new())])
 	else:
 		_play(rules.available_pairs()[0])
@@ -632,6 +793,12 @@ func _process(delta: float) -> void:
 	if running and not over and focused and _overlay == null:
 		elapsed += delta
 		since_match += delta
+	var left := 1.0 - since_match / Records.CHAIN_SECONDS if chain > 1 and not over and not finishing else 0.0
+	_combo_bar.visible = left > 0.0
+	if left > 0.0:
+		_combo_bar.size = Vector2(_root.size.x * left, 5)
+		_combo_bar.position.x = (_root.size.x - _combo_bar.size.x) / 2
+		_combo_bar.color = UI.GOLD.lerp(Color(1.0, 0.36, 0.16), clampf((chain - 2) / 10.0, 0, 1))
 	var text := Records.clock(elapsed).get_slice(".", 0)
 	if _clock.text != text:
 		_clock.text = text
@@ -641,10 +808,14 @@ func _update_ui() -> void:
 	if rules == null:
 		return
 	var tray: bool = rules.variant == Rules.Variant_.TRAY
+	var blast: bool = rules.variant == Rules.Variant_.BLAST
 	_title.text = "%s  ·  %s  ·  %s" % [Records.VARIANTS[rules.variant], Layouts.info(rules.layout).name, Records.LEVELS[rules.level]]
+	if blast:
+		_title.text = "Level %d  ·  %s" % [rules.deal_number, Records.LEVELS[rules.level]]
 	_left.text = "%d tiles" % rules.remaining
-	var h: int = HINTS[rules.level]
-	var s: int = SHUFFLES[rules.level]
+	_score.text = "%s pts" % Records.commas(score)
+	var h := _hint_limit()
+	var s := _shuffle_limit()
 	_buttons.hint.text = "Hint" if h <= 0 else "Hint (%d)" % (h - hints_used)
 	_buttons.shuffle.text = "Shuffle" if s <= 0 else "Shuffle (%d)" % (s - shuffles_used)
 	_buttons.shuffle.visible = not tray
@@ -652,9 +823,10 @@ func _update_ui() -> void:
 	_buttons.redo.disabled = finishing or over or not rules.can_redo()
 	_buttons.hint.disabled = finishing or over or not _allowed(h, hints_used)
 	_buttons.shuffle.disabled = finishing or over or not _allowed(s, shuffles_used)
+	_finish_button.text = "The rest is easy. Finish for me" if blast else "You can't lose from here. Finish for me"
 	_finish_button.visible = assured and not finishing and not over
 	_status.visible = not _finish_button.visible      # they share the bottom line
-	_status.text = "Deal %d.  %s" % [rules.deal_number, _deal_difficulty()]
+	_status.text = "%s %d.  %s" % ["Level" if blast else "Deal", rules.deal_number, _deal_difficulty()]
 
 
 ## What the simulated games said about this particular deal, in plain words.
@@ -675,17 +847,19 @@ func _won() -> void:
 	over = true
 	running = false
 	var helped := hints_used > 0 or shuffles_used > 0
-	var broken: Array = records.game_won(rules.variant, rules.layout, rules.level, elapsed, best_chain, helped)
+	var broken: Array = records.game_won(rules.variant, rules.layout, rules.level, elapsed, best_chain, helped,
+		score, rules.deal_number)
 	records.save_game({})
 	_update_ui()
 	_after(1.0, func(): show_won(broken, helped))
 
 
 func show_won(broken: Array, helped: bool) -> void:
-	play("win")
+	var blast: bool = rules.variant == Rules.Variant_.BLAST
+	play("fanfare" if blast or not broken.is_empty() else "win")
 	var parts: Array = []
 	if broken.is_empty():
-		parts.append(_center(UI.label("Board cleared", 30, UI.GOLD)))
+		parts.append(_center(UI.label("Level %d cleared" % rules.deal_number if blast else "Board cleared", 30, UI.GOLD)))
 	else:
 		parts.append(_center(UI.label("Congratulations! New record%s" % ("s" if broken.size() > 1 else ""), 30, UI.GOLD)))
 		for b in broken:
@@ -696,14 +870,15 @@ func show_won(broken: Array, helped: bool) -> void:
 			p.add_theme_stylebox_override("panel", UI.box(UI.RAISED, 8, UI.EDGE, Vector2(16, 8)))
 			p.add_child(line)
 			parts.append(p)
-	parts.append(_center(UI.label("%s, %s, %s in %s" % [Records.VARIANTS[rules.variant], Layouts.info(rules.layout).name,
-		Records.LEVELS[rules.level], Records.clock(elapsed)], 16)))
+	parts.append(_center(UI.label("%s points" % Records.commas(score), 24)))
+	parts.append(_center(UI.label("%s, %s, %s in %s. Biggest combo %d." % ["Blast level %d" % rules.deal_number if blast else Records.VARIANTS[rules.variant],
+		Layouts.info(rules.layout).name, Records.LEVELS[rules.level], Records.clock(elapsed), best_chain], 16)))
 	var best := records.best_time(rules.variant, rules.layout, rules.level)
 	if helped:
 		parts.append(_center(UI.label("Times count as records only without hints or shuffles.", 14, UI.MUTED)))
-	elif broken.is_empty() and best > 0.0:
+	elif broken.is_empty() and not blast and best > 0.0:
 		parts.append(_center(UI.label("Your best here is %s" % Records.clock(best), 14, UI.MUTED)))
-	parts.append(_center(UI.row([UI.button("Play Another", next_deal, true), UI.button("New Game...", show_new_game),
+	parts.append(_center(UI.row([UI.button("Next Level" if blast else "Play Another", next_deal, true), UI.button("New Game...", show_new_game),
 		UI.button("Close", close_overlay)], 10)))
 	var content := UI.column(parts, 12)
 	content.custom_minimum_size.x = 470
@@ -714,13 +889,14 @@ func show_won(broken: Array, helped: bool) -> void:
 
 
 func show_stuck() -> void:
-	var tray: bool = rules.variant == Rules.Variant_.TRAY
+	play("lose")
+	var tray: bool = rules.tray_size() > 0
 	var actions: Array = []
 	if _can_undo():
 		actions.append(UI.button("Undo", func(): close_overlay(); undo(), true))
-	if not tray and _allowed(SHUFFLES[rules.level], shuffles_used):
+	if _allowed(_shuffle_limit(), shuffles_used):
 		actions.append(UI.button("Shuffle the Rest", shuffle))
-	actions.append(UI.button("Restart This Deal", restart))
+	actions.append(UI.button("Try This Level Again" if rules.variant == Rules.Variant_.BLAST else "Restart This Deal", restart))
 	actions.append(UI.button("New Game...", show_new_game))
 	open_overlay(UI.column([
 		_center(UI.label("The tray is full" if tray else "No matches left", 28, UI.GOLD)),
@@ -780,7 +956,7 @@ func show_new_game() -> void:
 	if _dealing:
 		return
 	var last: Array = records.setting("last", [0, "turtle", 0])
-	var pick := {"variant": last[0], "layout": last[1], "level": last[2]}
+	var pick := {"variant": last[0], "layout": last[1], "level": last[2], "number": records.stat(Rules.Variant_.BLAST, "level")}
 	var seed_box := LineEdit.new()
 	seed_box.placeholder_text = "random"
 	seed_box.max_length = 9
@@ -802,6 +978,9 @@ func show_new_game() -> void:
 				pick.layout = "medium" if i == Rules.Variant_.RIVERS else "turtle"
 			fill[0].call()))
 		body.add_child(_about(VARIANT_ABOUT[pick.variant]))
+		if pick.variant == Rules.Variant_.BLAST:
+			_blast_picker(body, pick, func(): fill[0].call())
+			return
 		var rivers: bool = pick.variant == Rules.Variant_.RIVERS
 		var ids: Array = Layouts.GRID_ORDER if rivers else Layouts.ORDER
 		body.add_child(_section("BOARD"))
@@ -835,6 +1014,44 @@ func show_new_game() -> void:
 			UI.button("Cancel", close_overlay), start], 10))
 	fill[0].call()
 	open_overlay(body)
+
+
+## The Blast half of the New Game dialog: twenty levels at a time.
+func _blast_picker(body: Control, pick: Dictionary, refill: Callable) -> void:
+	var open := records.stat(Rules.Variant_.BLAST, "level")
+	var first: int = pick.get("first", (open - 1) / 20 * 20 + 1)
+	body.add_child(_section("LEVEL"))
+	var grid := GridContainer.new()
+	grid.columns = 10
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	for n in range(first, first + 20):
+		var b := UI.button(str(n), func():
+			pick.number = n
+			refill.call())
+		b.toggle_mode = true
+		b.set_pressed_no_signal(n == pick.number)
+		b.disabled = n > open
+		b.custom_minimum_size.y = 46
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_child(b)
+	body.add_child(grid)
+	var flip := func(by: int):
+		pick.first = first + by
+		refill.call()
+	var back := UI.button("Earlier Levels", flip.bind(-20))
+	back.disabled = first == 1
+	var on := UI.button("Later Levels", flip.bind(20))
+	on.disabled = first + 20 > open
+	body.add_child(UI.row([back, on]))
+	var level := Layouts.blast_level(pick.number)
+	body.add_child(_about("Level %d is %s, %s, with %d tiles. Clear a level to open the next. Every fifth level is harder, and every tenth harder still. 5 hints, 3 shuffles and unlimited undo on each level. Every level can be won."
+		% [pick.number, Layouts.info(level.layout).name, Records.LEVELS[level.level].to_lower(), Layouts.slots(level.layout).size()]))
+	var high := records.stat(Rules.Variant_.BLAST, "score")
+	body.add_child(UI.row([UI.label("Your high score: %s" % Records.commas(high) if high else "No record here yet", 14, UI.MUTED), UI.spacer(),
+		UI.button("Cancel", close_overlay), UI.button("Play Level %d" % pick.number, func():
+			close_overlay()
+			new_game(Rules.Variant_.BLAST, "", 0, pick.number), true)], 10))
 
 
 func _about(text: String) -> Label:
@@ -872,16 +1089,28 @@ func _board_card(id: String, current: bool, chosen: Callable) -> Button:
 
 func show_options() -> void:
 	var rows := UI.column([_heading("Options")], 12)
-	rows.custom_minimum_size.x = 640
-	rows.add_child(_option("When victory is assured", "Kicks in only when no possible play can lose. The clock keeps running while it does.",
+	rows.custom_minimum_size.x = 860
+	rows.add_child(_section("STYLE"))
+	rows.add_child(_choices(Board.STYLES.keys(), records.setting("style", 0), func(i):
+		records.set_setting("style", i)
+		records.set_setting("blast_style", 1 if rules and rules.variant == Rules.Variant_.BLAST else records.setting("blast_style", 0))
+		_apply_settings()
+		show_options()))
+	rows.add_child(_option("When victory is assured", "Kicks in only when no possible play can lose, or in Blast when it is sure to clear the rest. The clock keeps running while it does.",
 		["Finish for me", "Ask me first", "Let me play it out"], "finish", Finish.ASK))
-	rows.add_child(_option("Match animation", "", ["Full", "Simple"], "effects", 0))
-	rows.add_child(_option("Fireworks", "", ["For new records", "For every win", "Never"], "fireworks", 0))
-	rows.add_child(_option("Tile faces", "Numbers and letters help if you don't read Chinese.", ["Traditional", "With numbers and letters"], "labels", 0))
-	rows.add_child(_option("Blocked tiles", "", ["Shaded", "Same as the rest"], "shade", 0))
-	rows.add_child(_option("Tile backs", "", Board.BACKS.keys(), "backs", 0))
-	rows.add_child(_option("Table", "", Board.TABLES.keys(), "table", 0))
-	rows.add_child(_option("Sound", "", ["On", "Off"], "mute", 0))
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 28)
+	grid.add_theme_constant_override("v_separation", 12)
+	grid.add_child(_option("Style in Blast", "", ["A new one each level", "The one chosen above"], "blast_style", 0))
+	grid.add_child(_option("Match animation", "", ["Full", "Simple"], "effects", 0))
+	grid.add_child(_option("Fireworks", "", ["For new records", "For every win", "Never"], "fireworks", 0))
+	grid.add_child(_option("Tile faces", "For the Classic and Blossom styles.", ["Traditional", "With numbers and letters"], "labels", 0))
+	grid.add_child(_option("Blocked tiles", "", ["Shaded", "Same as the rest"], "shade", 0))
+	grid.add_child(_option("Tile backs", "", ["From the style"] + Board.BACKS.keys(), "style_back", 0))
+	grid.add_child(_option("Background", "", ["From the style"] + Board.TABLES.keys(), "style_table", 0))
+	grid.add_child(_option("Sound", "", ["On", "Off"], "mute", 0))
+	rows.add_child(grid)
 	rows.add_child(_center(UI.button("Done", close_overlay, true)))
 	open_overlay(rows, 0.45)
 
@@ -891,23 +1120,35 @@ func _option(title: String, about: String, names: Array, key: String, fallback: 
 	for n in names:
 		o.add_item(n)
 	o.selected = clampi(records.setting(key, fallback), 0, names.size() - 1)
-	o.custom_minimum_size.x = 230
+	o.custom_minimum_size.x = 210
 	o.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	o.item_selected.connect(func(i):
 		records.set_setting(key, i)
 		_apply_settings())
 	var words := [UI.label(title, 16)]
 	if about != "":
-		words.append(UI.label(about, 13, UI.MUTED, 370))
+		words.append(UI.label(about, 13, UI.MUTED, 170 if about.length() < 60 else 560))
 	var left := UI.column(words, 2)
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	return UI.row([left, o], 16)
+	var line := UI.row([left, o], 16)
+	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return line
+
+
+func _apply_style() -> void:
+	var style: String = Board.STYLES.keys()[records.setting("style", 0)]
+	if rules and rules.variant == Rules.Variant_.BLAST and records.setting("blast_style", 0) == 0:
+		style = BLAST_STYLES[(rules.deal_number - 1) % BLAST_STYLES.size()]
+	var want := [style, ([""] + Board.BACKS.keys())[records.setting("style_back", 0)],
+		([""] + Board.TABLES.keys())[records.setting("style_table", 0)]]
+	if want != _styled:
+		_styled = want
+		board.set_style(want[0], want[1], want[2])
 
 
 func _apply_settings() -> void:
 	records.set_setting("sound", records.setting("mute", 0) == 0)
-	board.set_backs(Board.BACKS.keys()[records.setting("backs", 0)])
-	board.set_table(Board.TABLES.keys()[records.setting("table", 0)])
+	_apply_style()
 	board.effects = records.setting("effects", 0) == 0
 	board.shade_blocked = records.setting("shade", 0) == 0
 	if board.labels != (records.setting("labels", 0) == 1):
@@ -925,16 +1166,21 @@ func _apply_settings() -> void:
 func show_records(tab := -1) -> void:
 	var v: int = tab if tab >= 0 else (rules.variant if rules else 0)
 	var body := UI.column([_heading("Records"), _choices(Records.VARIANTS, v, func(i): show_records(i))], 12)
-	body.custom_minimum_size.x = 720
+	body.custom_minimum_size.x = 860
 	var q := records.quickest(v)
 	var played := records.stat(v, "played")
 	var won := records.stat(v, "won")
 	var facts := [
 		["Quickest game", Records.clock(q.time) if q else "none yet", "%s, %s" % [Layouts.info(q.layout).name, Records.LEVELS[q.level]] if q else ""],
+		["High score", Records.commas(records.stat(v, "score")), "in one game"],
 		["Winning streak", str(records.stat(v, "best_streak")), "now %d" % records.stat(v, "streak")],
-		["Quick chain", str(records.stat(v, "best_chain")), "matches under %d s apart" % int(Records.CHAIN_SECONDS)],
+		["Biggest combo", str(records.stat(v, "best_chain")), "under %d s apart" % int(Records.CHAIN_SECONDS)],
 		["Games won", str(won), "of %d played" % maxi(played, won)],
 	]
+	var blast := v == Rules.Variant_.BLAST
+	if blast:
+		facts[0][2] = "Level %d" % q.number if q else ""
+		facts.push_front(["Level reached", str(records.stat(v, "level")), ""])
 	var cards := UI.row([], 10)
 	for f in facts:
 		var p := PanelContainer.new()
@@ -943,7 +1189,14 @@ func show_records(tab := -1) -> void:
 		p.add_child(UI.column([UI.label(f[0], 13, UI.MUTED), UI.label(f[1], 24, UI.GOLD), UI.label(f[2], 12, UI.MUTED)], 0))
 		cards.add_child(p)
 	body.add_child(cards)
-	body.add_child(_section("FASTEST WINS, WITHOUT HINTS OR SHUFFLES"))
+	if not blast:
+		body.add_child(_times_table(v))
+	body.add_child(_center(UI.row([UI.button("Clear All Records...", _confirm_clear), UI.button("Done", close_overlay, true)], 10)))
+	open_overlay(body)
+
+
+func _times_table(v: int) -> Control:
+	var out := UI.column([_section("FASTEST WINS, WITHOUT HINTS OR SHUFFLES")], 12)
 	var grid := GridContainer.new()
 	grid.columns = 5
 	grid.add_theme_constant_override("h_separation", 26)
@@ -957,14 +1210,13 @@ func show_records(tab := -1) -> void:
 		for lv in 4:
 			var t := records.best_time(v, id, lv)
 			grid.add_child(UI.label(Records.clock(t) if t > 0.0 else "-", 15, UI.IVORY if t > 0.0 else Color(UI.MUTED, 0.5)))
-	body.add_child(grid)
-	body.add_child(_center(UI.row([UI.button("Clear All Records...", _confirm_clear), UI.button("Done", close_overlay, true)], 10)))
-	open_overlay(body)
+	out.add_child(grid)
+	return out
 
 
 func _confirm_clear() -> void:
 	open_overlay(UI.column([_center(UI.label("Clear all records and statistics?", 22, UI.GOLD)),
-		_center(UI.label("This can't be undone.", 15)),
+		_center(UI.label("This can't be undone. Your Blast levels stay open.", 15)),
 		_center(UI.row([UI.button("Keep Them", show_records, true), UI.button("Clear", func():
 			records.clear_records()
 			show_records())], 10))], 14))
@@ -972,13 +1224,14 @@ func _confirm_clear() -> void:
 
 func show_help() -> void:
 	var body := UI.column([_heading("How to Play")], 10)
-	body.custom_minimum_size.x = 700
-	for i in 4:
-		body.add_child(UI.column([UI.label(Records.VARIANTS[i], 16, UI.GOLD), UI.label(VARIANT_ABOUT[i], 14, UI.IVORY, 700)], 1))
-	body.add_child(UI.label("Any flower matches any other flower, and any season any other season. All other tiles need an identical partner.", 14, UI.IVORY, 700))
-	body.add_child(UI.label("The dots on each board show how hard its shape is, from one to five. The line at the bottom rates the exact deal: the game plays it many times over, carelessly, and tells you how often that works.", 14, UI.IVORY, 700))
+	body.custom_minimum_size.x = 900
+	for i in Records.VARIANTS.size():
+		body.add_child(UI.column([UI.label(Records.VARIANTS[i], 16, UI.GOLD), UI.label(VARIANT_ABOUT[i], 14, UI.IVORY, 900)], 1))
+	body.add_child(UI.label("Any flower matches any other flower, and any season any other season. All other tiles need an identical partner.", 14, UI.IVORY, 900))
+	body.add_child(UI.label("A match scores 100 points. Match again within %d seconds, while the bar under the toolbar lasts, and the combo multiplies them: 200, 300 and so on." % int(Records.CHAIN_SECONDS), 14, UI.IVORY, 900))
+	body.add_child(UI.label("The dots on each board show how hard its shape is, from one to five. The line at the bottom rates the exact deal: the game plays it many times over, carelessly, and tells you how often that works.", 14, UI.IVORY, 900))
 	var mod := "Cmd" if OS.get_name() == "macOS" else "Ctrl"
-	body.add_child(UI.label("Keys: H hint, Left and Right undo and redo, %s+N new game, %s+D next deal, %s+R restart, %s+F finish when victory is assured, Esc close." % [mod, mod, mod, mod], 14, UI.MUTED, 700))
+	body.add_child(UI.label("Keys: H hint, Left and Right undo and redo, %s+N new game, %s+D next deal, %s+R restart, %s+F finish when victory is assured, Esc close." % [mod, mod, mod, mod], 14, UI.MUTED, 900))
 	body.add_child(_center(UI.row([UI.button("Credits", show_credits), UI.button("Done", close_overlay, true)], 10)))
 	open_overlay(body)
 
@@ -987,7 +1240,8 @@ func show_credits() -> void:
 	open_overlay(UI.column([_heading("Credits"),
 		UI.label("Tile model: \"Mahjong\" by tsutomu.saito (sketchfab.com/tsutomu.saito), licensed CC BY 4.0. One tile was taken from the set and given new face art.", 14, UI.IVORY, 620),
 		UI.label("Tile faces: SVG Oblique illustrations of Mahjong tiles by Cangjie6 and others (Wikimedia Commons), via the Perth Mahjong Society, licensed CC BY-SA 4.0. Cropped to the face, with optional numbers and letters added.", 14, UI.IVORY, 620),
-		UI.label("Sounds: Casino Audio by Kenney (kenney.nl), CC0, via Jarajara by John Morris.", 14, UI.IVORY, 620),
+		UI.label("Garden, Ocean and Bakery pictures: Noto Emoji by Google (github.com/googlefonts/noto-emoji), SIL Open Font License 1.1. Midnight faces: riichi-mahjong-tiles by FluffyStuff, CC0.", 14, UI.IVORY, 620),
+		UI.label("Sounds: Casino Audio by Kenney (kenney.nl), CC0, via Jarajara by John Morris. Chimes, fanfare and blast were made for this game.", 14, UI.IVORY, 620),
 		UI.label("Made with Godot Engine (godotengine.org/license).", 14, UI.IVORY, 620),
 		_center(UI.button("Done", close_overlay, true))], 12))
 

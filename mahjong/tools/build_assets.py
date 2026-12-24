@@ -5,6 +5,7 @@ want to change the art; the results are committed.
   build_assets.py mesh  <mahjong-model-dir with scene.gltf>   -> tile.obj
   build_assets.py maps  <atlas.png>                          -> normal map
   build_assets.py wrong <out.wav>                            -> wrong-move sound
+  build_assets.py effects <out folder>                       -> the other effects
 
 Sources and licences are listed in ../CREDITS.md. The face atlases come from
 build_faces.js.
@@ -96,5 +97,62 @@ def wrong(out):
         w.writeframes((mix * 32767).astype("<i2").tobytes())
 
 
+def effects(folder):
+    """Chime, callout sparkle, blast, fanfare and the losing phrase."""
+    import wave
+    import numpy as np
+    rate = 44100
+    rng = np.random.default_rng(5)
+
+    def bell(hz, length, decay, bright=1.0):
+        t = np.arange(int(rate * length)) / rate
+        out = sum(v * np.sin(2 * np.pi * hz * m * t) * np.exp(-t * decay * d)
+                  for m, v, d in ((1, 1, 1), (2.0, .35 * bright, 1.8), (3.93, .3 * bright, 3.2), (9.2, .1 * bright, 7)))
+        return out * np.minimum(t * 900, 1)
+
+    def mix(length, parts):
+        out = np.zeros(int(rate * length))
+        for start, sig, vol in parts:
+            i = int(start * rate)
+            sig = sig[:max(0, out.size - i)]
+            out[i:i + sig.size] += sig * vol
+        tail = int(rate * .04)
+        out[-tail:] *= np.linspace(1, 0, tail)
+        return out
+
+    def noise(length, low, high, decay):
+        n = int(rate * length)
+        spec = np.fft.rfft(rng.normal(size=n))
+        f = np.fft.rfftfreq(n, 1 / rate)
+        spec *= np.exp(-(f / high) ** 2) * (1 - np.exp(-(f / low) ** 2))
+        x = np.fft.irfft(spec, n)
+        t = np.arange(n) / rate
+        return x / np.abs(x).max() * np.exp(-t * decay)
+
+    def note(n):
+        return 440 * 2 ** ((n - 69) / 12)
+
+    t = np.arange(int(rate * .9)) / rate
+    boom = np.sin(2 * np.pi * np.cumsum(46 + 130 * np.exp(-t * 17)) / rate) * np.exp(-t * 6)
+    sounds = {
+        # The game raises the chime's pitch as a combo grows.
+        "chime": mix(.6, [(0, bell(note(72), .6, 9), 1), (.03, bell(note(79), .5, 11), .35)]),
+        "callout": mix(.75, [(i * .055, bell(note(n), .5, 9, .7), .8) for i, n in enumerate((79, 84, 88, 91))]
+                       + [(0, noise(.5, 5000, 12000, 9), .12)]),
+        "blast": mix(1.1, [(0, boom, 1), (0, noise(.7, 200, 3500, 9), .6)]
+                     + [(.1 + i * .06, bell(note(n), .6, 7, .6), .32) for i, n in enumerate((84, 88, 91, 96, 100))]),
+        "fanfare": mix(1.9, [(a, bell(note(n), 1.2, 3.6, .8), v) for a, n, v in (
+            (0, 67, .8), (.13, 72, .8), (.26, 76, .8), (.39, 79, 1), (.62, 76, .7), (.75, 84, 1), (.75, 79, .6), (.75, 72, .6))]),
+        "lose": mix(1.3, [(a, bell(note(n), .9, 5, .4), .9) for a, n in ((0, 67), (.2, 64), (.4, 60), (.66, 55))]),
+    }
+    for name, x in sounds.items():
+        x = x * .62 / np.abs(x).max()
+        with wave.open(str(Path(folder) / (name + ".wav")), "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(rate)
+            w.writeframes((x * 32767).astype("<i2").tobytes())
+
+
 if __name__ == "__main__":
-    {"mesh": mesh, "maps": maps, "wrong": wrong}[sys.argv[1]](sys.argv[2])
+    {"mesh": mesh, "maps": maps, "wrong": wrong, "effects": effects}[sys.argv[1]](sys.argv[2])

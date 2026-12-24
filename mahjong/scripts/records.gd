@@ -4,9 +4,9 @@ extends RefCounted
 const Rules = preload("res://scripts/rules.gd")
 const Layouts = preload("res://scripts/layouts.gd")
 
-const VARIANTS := ["Classic", "Hidden Tiles", "Triple Tray", "Four Rivers"]
+const VARIANTS := ["Classic", "Hidden Tiles", "Triple Tray", "Four Rivers", "Blast"]
 const LEVELS := ["Easy", "Medium", "Hard", "Expert"]
-## A match this soon after the last one keeps a chain going.
+## A match this soon after the last one keeps a combo going.
 const CHAIN_SECONDS := 5.0
 
 var path := "user://soli_mahjong.cfg"
@@ -40,7 +40,7 @@ func save_game(d: Dictionary) -> void:
 
 
 func stat(variant: int, key: String) -> int:
-	return _cfg.get_value("stats", "%d/%s" % [variant, key], 0)
+	return _cfg.get_value("stats", "%d/%s" % [variant, key], 1 if key == "level" else 0)
 
 
 func _bump(variant: int, key: String, to: int) -> void:
@@ -69,7 +69,8 @@ func quickest(variant: int) -> Dictionary:
 
 ## Files a win and returns the records it broke, as [title, value, detail].
 ## Times count only without hints and shuffles. Undo is fine.
-func game_won(variant: int, layout: String, level: int, seconds: float, chain: int, helped: bool) -> Array:
+func game_won(variant: int, layout: String, level: int, seconds: float, chain: int, helped: bool,
+		score := 0, number := 0) -> Array:
 	var broken: Array = []
 	_bump(variant, "won", stat(variant, "won") + 1)
 	var streak := stat(variant, "streak") + 1
@@ -77,11 +78,11 @@ func game_won(variant: int, layout: String, level: int, seconds: float, chain: i
 	if not helped:
 		var q := quickest(variant)
 		if q.is_empty() or seconds < q.time:
-			_cfg.set_value("quickest", str(variant), {"time": seconds, "layout": layout, "level": level})
+			_cfg.set_value("quickest", str(variant), {"time": seconds, "layout": layout, "level": level, "number": number})
 			broken.append(["Quickest %s game" % VARIANTS[variant], clock(seconds),
 				"" if q.is_empty() else "was %s" % clock(q.time)])
 		var old := best_time(variant, layout, level)
-		if old == 0.0 or seconds < old:
+		if variant != Rules.Variant_.BLAST and (old == 0.0 or seconds < old):
 			_cfg.set_value("times", "%d/%s/%d" % [variant, layout, level], seconds)
 			broken.append(["Fastest %s, %s" % [Layouts.info(layout).name, LEVELS[level]], clock(seconds),
 				"" if old == 0.0 else "was %s" % clock(old)])
@@ -95,17 +96,34 @@ func game_won(variant: int, layout: String, level: int, seconds: float, chain: i
 	if chain > best_chain:
 		_bump(variant, "best_chain", chain)
 		if chain >= 5:
-			broken.append(["Longest quick chain", "%d matches" % chain,
+			broken.append(["Biggest combo", "%d matches" % chain,
 				"" if best_chain == 0 else "was %d" % best_chain])
+	var high := stat(variant, "score")
+	if score > high:
+		_bump(variant, "score", score)
+		if high > 0:
+			broken.append(["High score", commas(score), "was %s" % commas(high)])
+	if variant == Rules.Variant_.BLAST:
+		_bump(variant, "level", maxi(stat(variant, "level"), number + 1))
 	save_file()
 	return broken
 
 
+## Blast levels stay unlocked.
 func clear_records() -> void:
+	var level := stat(Rules.Variant_.BLAST, "level")
 	for section in ["stats", "times", "quickest"]:
 		if _cfg.has_section(section):
 			_cfg.erase_section(section)
+	_bump(Rules.Variant_.BLAST, "level", level)
 	save_file()
+
+
+static func commas(n: int) -> String:
+	var t := str(n)
+	for i in range(t.length() - 3, 0, -3):
+		t = t.insert(i, ",")
+	return t
 
 
 static func clock(seconds: float) -> String:

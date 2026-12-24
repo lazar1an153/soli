@@ -5,6 +5,7 @@ const Rules = preload("res://scripts/rules.gd")
 const Layouts = preload("res://scripts/layouts.gd")
 var fails := 0
 var checks := 0
+var finished := false
 
 
 func ok(cond: bool, what: String) -> void:
@@ -15,17 +16,18 @@ func ok(cond: bool, what: String) -> void:
 
 
 func _init() -> void:
-	_layouts()
-	_deals()
-	_moves()
-	_assured()
-	_records()
+	# A script error ends a section early without failing a check, so each one
+	# has to report that it got to its end.
+	for section in [_layouts, _deals, _moves, _assured, _blast, _records]:
+		finished = false
+		section.call()
+		ok(finished, "%s ran to the end" % section.get_method())
 	print("%d checks, %d failed" % [checks, fails])
 	quit(1 if fails else 0)
 
 
 func _layouts() -> void:
-	for id in Layouts.ORDER:
+	for id in Layouts.LAYOUTS:
 		var s := Layouts.slots(id)
 		ok(s.size() % 2 == 0 and s.size() <= 144, "%s size %d" % [id, s.size()])
 		for i in s.size():
@@ -38,6 +40,7 @@ func _layouts() -> void:
 					held += maxi(0, 2 - absi(d.x)) * maxi(0, 2 - absi(d.y))
 			ok(s[i].z == 0 or held == 4, "%s tile %s is not fully supported" % [id, s[i]])
 	ok(Layouts.slots("turtle").size() == 144, "turtle has 144 tiles")
+	finished = true
 
 
 func _boards(variant: int) -> Array:
@@ -70,6 +73,7 @@ func _deals() -> void:
 			ok(again.faces == r.faces, "%d %s deal is repeatable" % [v, id])
 			again.deal(v, id, Rules.Level.MEDIUM, 6)
 			ok(again.faces != r.faces, "%d %s deals differ" % [v, id])
+	finished = true
 
 
 func _moves() -> void:
@@ -124,6 +128,7 @@ func _moves() -> void:
 	ok(p.can_pair(0, 1), "neighbours connect")
 	ok(p.can_pair(0, 11), "corners connect around the outside")
 	ok(not p.can_pair(13, 28), "buried tiles don't")
+	finished = true
 
 
 ## Whether a losing line exists, by brute force with no shortcuts.
@@ -189,6 +194,7 @@ func _assured() -> void:
 			var open := range(r.alive.size()).filter(func(i): return r.is_free(i))
 			r.take_to_tray(open[rng.randi_range(0, open.size() - 1)])
 		ok(r.is_won(), "assured tray deal %d is won by random picks" % n)
+	finished = true
 
 
 func _records() -> void:
@@ -199,14 +205,82 @@ func _records() -> void:
 	ok(b.size() == 2 and b[0][0] == "Fastest Bridge, Easy" and b[1][1] == "2 in a row", "board record and streak, not quickest")
 	b = r.game_won(0, "turtle", 0, 10.0, 6, true)
 	ok(r.best_time(0, "turtle", 0) == 100.0, "helped wins don't set times")
-	ok(b.size() == 2 and b[1][0] == "Longest quick chain", "chains count with help")
+	ok(b.size() == 2 and b[1][0] == "Biggest combo", "combos count with help")
 	r.game_lost(0)
 	ok(r.game_won(0, "turtle", 0, 100.0, 1, false).is_empty(), "an equal time is not a record")
 	b = r.game_won(0, "turtle", 0, 99.5, 1, false)
 	ok(b.size() == 2 and b[0][2] == "was 1:40.0", "beating it is")
 	ok(r.stat(0, "best_streak") == 3 and r.stat(0, "won") == 5, "streak and wins")
+	ok(r.stat(4, "level") == 1, "Blast starts at level 1")
+	r.game_won(4, "petal", 0, 50.0, 2, false, 900, 1)
+	b = r.game_won(4, "hearth", 0, 80.0, 2, false, 1500, 2)
+	ok(r.stat(4, "level") == 3 and b.any(func(x): return x[0] == "High score" and x[1] == "1,500"), "Blast levels unlock and scores count")
+	r.game_won(4, "petal", 0, 60.0, 2, false, 100, 1)
+	ok(r.stat(4, "level") == 3 and r.stat(4, "score") == 1500, "replays don't undo progress")
 	var again = load("res://scripts/records.gd").new()
 	again.path = r.path
 	again.load_file()
 	ok(again.best_time(0, "turtle", 0) == 99.5, "records survive a restart")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(r.path))
+	finished = true
+
+
+func _blast() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var blasts := 0
+	var assured := 0
+	var won := 0
+	for n in range(1, 31):
+		var plan := Layouts.blast_level(n)
+		var r := Rules.new()
+		r.deal(Rules.Variant_.BLAST, plan.layout, plan.level, n)
+		ok(r.bonus.count(1) > 0, "level %d has a bonus tile" % n)
+		# Play by hints, now and then holding a loose tile. Watch the counts.
+		var guard := 0
+		while not r.is_won() and not r.is_stuck() and guard < 400:
+			guard += 1
+			if r.victory_assured(300):
+				assured += 1
+				while not r.is_won():
+					if r.available_pairs().is_empty():
+						break
+					for t in r.finish_taps():
+						r.tap(t)
+				ok(r.is_won(), "level %d: assured Blast finishes" % n)
+				break
+			var h: Array = r.hint(20)
+			if h.is_empty():
+				break
+			var total: int = r.remaining + r.tray.size()
+			var out: Array = r.tap(h[0] if r.alive[h[0]] else h[-1])
+			ok(r.remaining + r.tray.size() == total - out.size() * 2, "tiles add up")
+			ok(r.remaining == r.alive.count(1), "count matches the board")
+			blasts += maxi(0, out.size() - 1)
+			if guard == 6 and r.remaining > 4:
+				var faces := {}
+				for i in r.alive.size():
+					if r.alive[i] or r.tray.has(i):
+						faces[r.faces[i]] = faces.get(r.faces[i], 0) + 1
+				if r.shuffle_rest(n):
+					var after := {}
+					for i in r.alive.size():
+						if r.alive[i]:
+							after[r.faces[i]] = after.get(r.faces[i], 0) + 1
+					ok(after == faces and r.tray.is_empty(), "shuffle keeps every tile")
+		won += int(r.is_won())
+	ok(won >= 24, "following hints wins most Blast levels (%d of 30)" % won)
+	print("Blast: %d of 30 levels won by hints, %d blasted pairs, %d assured" % [won, blasts, assured])
+	ok(blasts > 20 and assured > 5, "blasts (%d) and assured finishes (%d) happen" % [blasts, assured])
+	# Four loose tiles lose.
+	var r := Rules.new()
+	r.deal(Rules.Variant_.BLAST, "courtyard", 1, 3)
+	var seen := {}
+	for i in r.alive.size():
+		if r.tray.size() < 4 and r.is_free(i) and not seen.has(Rules.group_of(r.faces[i])):
+			seen[Rules.group_of(r.faces[i])] = true
+			r.tap(i)
+	ok(r.tray.size() == 4 and r.is_stuck(), "four loose tiles fill the tray")
+	r.undo()
+	ok(not r.is_stuck() and r.tray.size() == 3, "undo frees a space")
+	finished = true

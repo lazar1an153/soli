@@ -20,6 +20,14 @@ scroll down and click **Open Anyway**. After that it opens normally.
 | Hidden Tiles | The same, but blocked tiles are face down |
 | Triple Tray | Uncovered tiles go to a seven-space tray; three of a kind clear |
 | Four Rivers | Shisen-Sho: connect pairs with a line that turns at most twice |
+| Blast | Numbered levels: tap tiles into a four-space tray, where pairs clear |
+
+![A Blast level](docs/blast.png)
+
+Blast follows the rules of Mahjong Blast by Nebula Studio on the iPad, with our
+own art, sounds and levels. Four waiting tiles without a pair lose the level.
+Gold tiles blast up to three more pairs away. Every fifth level is harder and
+every tenth harder still. 5 hints, 3 shuffles and unlimited undo per level.
 
 Nine boards from Courtyard (72 tiles) to Great Wall (144), and three grids for
 Four Rivers.
@@ -37,17 +45,28 @@ Triple Tray has no shuffle on any level. The New Game window describes each
 choice, and the line under the board rates the deal in front of you by playing
 it many times carelessly and reporting how often that works.
 
+## Combos and score
+
+In every variant a match scores 100 points times the combo. The combo grows
+while matches come within five seconds of each other.
+
+## Styles
+
+Classic, Garden, Ocean, Blossom, Bakery and Midnight, each with its own tiles
+and background. Blast moves to the next style every level unless told not to.
+
 ## When victory is assured
 
 The game looks for any sequence of moves that could still lose. When there is
 none, it can finish the board for you. `Options > When victory is assured`
 has **Finish for me**, **Ask me first** (the default) and **Let me play it
-out**. A click or Esc takes the board back.
+out**. In Blast a careless tap can always clog the tray, so there it steps in
+near the end, once taking pairs one by one is sure to clear the rest. A click or Esc takes the board back.
 
 ## Records
 
 Quickest game per variant, fastest win per board and level, longest winning
-streak and longest quick chain. Breaking one brings up a congratulations panel
+streak, biggest combo, high score and Blast level reached. Breaking one brings up a congratulations panel
 and fireworks. Times count only without hints and shuffles.
 
 ## Build and test
