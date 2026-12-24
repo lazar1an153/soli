@@ -1,0 +1,80 @@
+name: Soli Mahjong for Mac
+
+on:
+  pull_request:
+    paths: ["mahjong/**", ".github/workflows/mahjong-macos.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GODOT: 4.7.2
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot and its macOS template
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/$GODOT-stable"
+          mkdir "$RUNNER_TEMP/godot" && cd "$RUNNER_TEMP/godot"
+          curl -fsSLO "$base/Godot_v$GODOT-stable_linux.x86_64.zip"
+          curl -fsSLO "$base/Godot_v$GODOT-stable_export_templates.tpz"
+          curl -fsSL "$base/SHA512-SUMS.txt" | sha512sum -c --ignore-missing
+          unzip -q Godot_*.zip
+          sudo mv "Godot_v$GODOT-stable_linux.x86_64" /usr/local/bin/godot
+          dir="$HOME/.local/share/godot/export_templates/$GODOT.stable"
+          mkdir -p "$dir"
+          unzip -qj Godot_*.tpz templates/macos.zip templates/version.txt -d "$dir"
+      - name: Rule tests
+        run: |
+          godot --headless --path mahjong --import
+          godot --headless --path mahjong -s res://tests/test_rules.gd
+      - name: Export
+        run: |
+          mkdir -p mahjong/builds
+          godot --headless --path mahjong --export-release macOS "builds/Soli Mahjong.zip"
+          sha256sum mahjong/builds/*.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Soli-Mahjong-mac
+          path: mahjong/builds/*.zip
+
+  play:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Soli-Mahjong-mac
+      - name: Unpack and inspect
+        run: |
+          sw_vers; uname -m
+          ditto -xk "Soli Mahjong.zip" .
+          codesign --verify --deep --strict --verbose=2 "Soli Mahjong.app"
+          lipo -info "Soli Mahjong.app/Contents/MacOS/Soli Mahjong"
+      - name: Play every variant in the packaged app
+        run: |
+          mkdir shots
+          perl -e 'alarm 420; exec @ARGV' "Soli Mahjong.app/Contents/MacOS/Soli Mahjong" -- --smoke-test --out="$PWD/shots"
+      - name: Open it the normal way
+        run: |
+          open "Soli Mahjong.app"
+          sleep 15
+          pgrep -fl "Soli Mahjong.app/Contents/MacOS"
+          screencapture -x shots/desktop.png || true
+          osascript -e 'tell application "System Events" to get name of menu bar items of menu bar 1 of process "Soli Mahjong"' || true
+          pkill -f "Soli Mahjong.app/Contents/MacOS"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots-${{ matrix.os }}
+          path: shots

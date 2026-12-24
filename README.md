@@ -8,6 +8,8 @@ graphics.
 
 ![Soli](docs/screenshot.png)
 
+Looking for mahjong solitaire on the Mac? See [mahjong/](mahjong/README.md).
+
 ## Play
 
 **Windows:** put `Godot_v4.7.2-stable_win64.exe` in this folder (or in
