@@ -60,6 +60,7 @@ godot --headless --path mahjong --export-release macOS "builds/Soli Mahjong.zip"
 
 The packaged app can check itself by playing every variant through the real
 interface: `"Soli Mahjong.app/Contents/MacOS/Soli Mahjong" -- --smoke-test --out=/tmp`.
-GitHub Actions runs that on Apple silicon and Intel Macs for each pull request.
+GitHub Actions runs that on an Apple silicon Mac for each pull request. The app
+also contains an Intel build, which is only lightly tested.
 
 Art and sound sources are in [CREDITS.md](CREDITS.md).
