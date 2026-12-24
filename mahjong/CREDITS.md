@@ -7,7 +7,7 @@ people's work under open licences.
 | --- | --- | --- | --- |
 | 3D tile (`assets/tiles/tile.obj`) | ["Mahjong"](https://sketchfab.com/3d-models/mahjong-a0d118ec8fa84e9ab556a10529ef7bbb) by [tsutomu.saito](https://sketchfab.com/tsutomu.saito) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | One tile taken from the full set, resized, its face re-mapped for new art |
 | Tile faces (`assets/tiles/faces*.png`, `icon.png`) | [SVG Oblique illustrations of Mahjong tiles](https://commons.wikimedia.org/wiki/Category:SVG_Oblique_illustrations_of_Mahjong_tiles) by [Cangjie6](https://commons.wikimedia.org/wiki/User:Cangjie6) and others, via [perthmahjongsoc/mahjong-tiles-svg](https://github.com/perthmahjongsoc/mahjong-tiles-svg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Cropped to the face, laid out in an atlas, optional numbers and letters added, engraving map derived. These files stay under CC BY-SA 4.0 |
-| Sounds (`assets/sounds`) | [Casino Audio](https://kenney.nl/assets/casino-audio) by Kenney, trimmed by [Jarajara](https://github.com/johnmorrisdotca/jarajara) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Converted to Ogg Vorbis |
+| Sounds (`assets/sounds`) | [Casino Audio](https://kenney.nl/assets/casino-audio) by Kenney, trimmed by [Jarajara](https://github.com/johnmorrisdotca/jarajara) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Converted to Ogg Vorbis. `wrong.ogg` is our own, made by `tools/build_assets.py` |
 | Engine | [Godot Engine](https://godotengine.org/license) | MIT | None |
 
 `tools/build_assets.py` and `tools/build_faces.js` rebuild the tile files from the originals.

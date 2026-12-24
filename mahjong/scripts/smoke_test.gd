@@ -144,6 +144,16 @@ func _run() -> void:
 	await shot("7_records")
 	main.close_overlay()
 
+	# Wrong moves change nothing on the board.
+	await deal(0, "turtle", Rules.Level.EASY)
+	var free: Array = range(144).filter(func(i): return main.rules.is_free(i))
+	var other: Array = free.filter(func(i): return not main.rules.matches(free[0], i) and i != free[0])
+	click(range(144).filter(func(i): return not main.rules.is_free(i) and main.board.tile_at(main.board.screen_position(i)) == i)[0])
+	check(main.board.selected == -1 and main.rules.remaining == 144, "a blocked tile can't be picked")
+	click(free[0])
+	click(other[0])
+	check(main.board.selected == other[0] and main.rules.remaining == 144, "a mismatch only moves the selection")
+
 	# Save and resume.
 	await deal(0, "turtle", Rules.Level.HARD)
 	main._play(main.rules.hint(20))
@@ -163,7 +173,7 @@ func _run() -> void:
 		main.undo()
 		main.undo()
 		main.redo()
-		await rest(1.0)
+		await rest(1.6)
 		var wrong := 0
 		for i in main.board._tiles.size():
 			var there: bool = main.rules.alive[i] or main.rules.tray.has(i)

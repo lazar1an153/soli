@@ -14,6 +14,7 @@ const TABLES := {"Green felt": Color(0.05, 0.25, 0.17), "Blue felt": Color(0.05,
 	"Burgundy": Color(0.24, 0.05, 0.08), "Charcoal": Color(0.09, 0.095, 0.1)}
 
 signal tile_clicked(tile: int)
+signal clacked                                # matched tiles have just met
 
 enum Look { PLAIN, SHADED, SELECTED }
 
@@ -21,12 +22,14 @@ var rules: RefCounted
 var labels := false
 var shade_blocked := true
 var quick := false                            # skip animations (tests)
+var effects := true                           # the full match animation
 var margins := [76.0, 56.0]                   # pixels kept clear above and below
 var selected := -1
 
 var _tiles: Array = []                        # MeshInstance3D per tile
 var _shown: Array = []                        # last [face, look] per tile
 var _moving := {}                             # tile -> Tween
+var _glows := {}
 var _leaving := {}                            # tiles on their way off the table
 var _face_mats := {}
 var _body := []
@@ -333,29 +336,144 @@ func refresh(animate := true) -> void:
 				_track(i, tw)
 
 
-## Lifts matched tiles off the table. Call after the rules have removed them.
-func take_away(tiles: Array, wait := 0.0) -> void:
+## Takes matched tiles off the table: they fly up to face the player, clack
+## together in a burst of sparks and spin away. Call after the rules have
+## removed them. `chain` makes the burst grow with quick matches in a row.
+func take_away(tiles: Array, wait := 0.0, chain := 1) -> void:
 	if quick:
 		return
+	var order := tiles.duplicate()
+	order.sort_custom(func(a, b): return _tiles[a].position.x < _tiles[b].position.x)
 	var middle := Vector3.ZERO
-	for i in tiles:
-		middle += _tiles[i].position / tiles.size()
-	for i in tiles:
+	for i in order:
+		middle += _tiles[i].position / order.size()
+	# Towards the camera and a little towards the centre, to stay in view.
+	middle = middle.lerp(Vector3.ZERO, 0.2) + _camera.basis.z * 3.2
+	var color: Color = _spark_color(rules.faces[order[0]])
+	for k in order.size():
+		var i: int = order[k]
 		_leaving[i] = true
 		var n: MeshInstance3D = _tiles[i]
 		var tw := create_tween()
 		if wait > 0.0:
 			tw.tween_interval(wait)
-		var up := n.position.lerp(middle, 0.35) + Vector3(0, 2.4, 0)
-		tw.tween_property(n, "position", up, 0.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-		tw.parallel().tween_property(n, "rotation:z", 0.25, 0.2)
-		tw.tween_property(n, "scale", Vector3.ONE * 0.05, 0.13).set_ease(Tween.EASE_IN)
+		if not effects:
+			if k == 0:
+				tw.tween_callback(clacked.emit)
+			tw.tween_property(n, "position", n.position + Vector3(0, 1.2, 0), 0.14)
+			tw.tween_property(n, "scale", Vector3.ONE * 0.05, 0.1)
+			tw.tween_callback(n.hide)
+			_track(i, tw)
+			continue
+		var side: float = k - (order.size() - 1) / 2.0
+		var lean := PI / 2 - PITCH                # square to the camera
+		# Up and apart, tilting outwards...
+		tw.tween_property(n, "position", middle + Vector3(side * 2.5, 0, 0), 0.24).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(n, "rotation", Vector3(lean, 0, -side * 0.7), 0.24)
+		tw.parallel().tween_property(n, "scale", Vector3.ONE * 1.25, 0.24)
+		# ...then together with a clack...
+		tw.tween_property(n, "position", middle + Vector3(side * 1.27, 0, 0), 0.09).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.parallel().tween_property(n, "rotation", Vector3(lean, 0, 0), 0.09)
+		if k == 0:
+			tw.tween_callback(func():
+				clacked.emit()
+				_burst(middle, color, chain))
+		tw.tween_property(n, "scale", Vector3.ONE * 1.42, 0.05)
+		tw.tween_property(n, "scale", Vector3.ONE * 1.25, 0.07)
+		# ...and away in a spin.
+		tw.tween_property(n, "position", middle + _camera.basis.y * 1.6, 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.parallel().tween_property(n, "rotation:z", -TAU * 0.75, 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.parallel().tween_property(n, "scale", Vector3.ONE * 0.04, 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.tween_callback(n.hide)
 		_track(i, tw)
 
 
+static func _spark_color(face: int) -> Color:
+	if face < 9: return Color(0.95, 0.2, 0.08)
+	if face < 18: return Color(0.05, 0.75, 0.35)
+	if face < 27: return Color(0.12, 0.4, 1.0)
+	return Color(1.0, 0.5, 0.05) if face < 34 else Color(0.95, 0.2, 0.6)
+
+
+## Flash, ring and sparks at the point where matched tiles meet.
+func _burst(at: Vector3, color: Color, chain: int) -> void:
+	var fx := Node3D.new()
+	fx.basis = _camera.basis
+	fx.position = at
+	add_child(fx)
+	var power := clampf(0.8 + chain * 0.05, 0.85, 1.5)
+	var tw := fx.create_tween().set_parallel()
+	for part in [[_glow_texture(false), Color(1, 0.86, 0.45, 1.0), 6.5, 0.34], [_glow_texture(true), color, 9.5, 0.46]]:
+		var q := MeshInstance3D.new()
+		q.mesh = QuadMesh.new()
+		q.material_override = _glow_material(part[0], part[1])
+		q.position.z = -0.6                     # behind the tiles
+		q.scale = Vector3.ONE * 0.5
+		fx.add_child(q)
+		tw.tween_property(q, "scale", Vector3.ONE * part[2] * power, part[3]).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tw.tween_property(q.material_override, "albedo_color:a", 0.0, part[3]).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	for tint in [color, Color(1.0, 0.66, 0.08)]:
+		var p := CPUParticles3D.new()
+		var quad := QuadMesh.new()
+		quad.size = Vector2(0.42, 0.42)
+		p.mesh = quad
+		p.material_override = _glow_material(_glow_texture(false), Color.WHITE)
+		p.material_override.vertex_color_use_as_albedo = true
+		p.amount = int(34 * power)
+		p.lifetime = 0.9
+		p.one_shot = true
+		p.explosiveness = 1.0
+		p.direction = Vector3(0, 0.35, 0)
+		p.spread = 180.0
+		p.flatness = 0.55
+		p.initial_velocity_min = 4.0 * power
+		p.initial_velocity_max = 13.0 * power
+		p.damping_min = 6.0
+		p.damping_max = 9.0
+		p.gravity = Vector3(0, -5.0, 0)
+		p.scale_amount_min = 0.5
+		p.scale_amount_max = 1.5
+		var shrink := Curve.new()
+		shrink.add_point(Vector2(0, 1))
+		shrink.add_point(Vector2(0.6, 0.75))
+		shrink.add_point(Vector2(1, 0))
+		p.scale_amount_curve = shrink
+		p.color = tint
+		fx.add_child(p)
+		p.emitting = true
+	get_tree().create_timer(1.2).timeout.connect(fx.queue_free)
+
+
+func _glow_material(tex: Texture2D, color: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.render_priority = 1
+	m.albedo_texture = tex
+	m.albedo_color = color
+	return m
+
+
+## A soft dot, or a soft ring. Made once.
+func _glow_texture(ring: bool) -> Texture2D:
+	if not _glows.has(ring):
+		var g := Gradient.new()
+		g.offsets = PackedFloat32Array([0.0, 0.72, 0.88, 1.0] if ring else [0.0, 0.4, 0.62, 1.0])
+		var alphas := [0.0, 0.0, 1.0, 0.0] if ring else [1.0, 0.95, 0.3, 0.0]
+		g.colors = PackedColorArray(alphas.map(func(a): return Color(1, 1, 1, a)))
+		var t := GradientTexture2D.new()
+		t.gradient = g
+		t.fill = GradientTexture2D.FILL_RADIAL
+		t.fill_from = Vector2(0.5, 0.5)
+		t.fill_to = Vector2(1.0, 0.5)
+		t.width = 128
+		t.height = 128
+		_glows[ring] = t
+	return _glows[ring]
+
+
 ## Sends a tile to the tray spot where it completes a set, then clears the set.
-func clear_triple(tiles: Array, last_from: int) -> void:
+func clear_triple(tiles: Array, last_from: int, chain := 1) -> void:
 	if quick:
 		return
 	var spot := Vector3.ZERO
@@ -366,7 +484,7 @@ func clear_triple(tiles: Array, last_from: int) -> void:
 	var tw := create_tween()
 	tw.tween_property(_tiles[last_from], "position", spot + Vector3(0, 0.9, 0), 0.18).set_trans(Tween.TRANS_SINE)
 	_track(last_from, tw)
-	tw.finished.connect(func(): take_away(tiles))
+	tw.finished.connect(func(): take_away(tiles, 0.0, chain))
 	for i in tiles:
 		if i != last_from:
 			var hold := create_tween()

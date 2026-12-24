@@ -88,6 +88,7 @@ func _ready() -> void:
 	board.quick = testing
 	add_child(board)
 	board.tile_clicked.connect(_on_tile_clicked)
+	board.clacked.connect(func(): play("pair"))
 	_build_ui()
 	_build_menu()
 	_load_sounds()
@@ -253,7 +254,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _load_sounds() -> void:
-	for s in [["pick", ["pick_1", "pick_2"]], ["pair", ["pair_1", "pair_2", "pair_3"]], ["shuffle", ["shuffle_1"]], ["win", ["win_1"]]]:
+	for s in [["pick", ["pick_1", "pick_2"]], ["pair", ["pair_1", "pair_2", "pair_3"]], ["shuffle", ["shuffle_1"]], ["win", ["win_1"]], ["wrong", ["wrong"]]]:
 		var r := AudioStreamRandomizer.new()
 		r.random_pitch = 1.08
 		for f in s[1]:
@@ -400,6 +401,7 @@ func _on_tile_clicked(i: int) -> void:
 		return
 	if not rules.is_free(i):
 		board.shake(i)
+		play("wrong")
 		toast("That tile is covered" if rules.variant == Rules.Variant_.TRAY else "That tile is blocked")
 		return
 	if rules.variant == Rules.Variant_.TRAY:
@@ -417,8 +419,11 @@ func _on_tile_clicked(i: int) -> void:
 		if rules.matches(a, i):
 			toast("No open path between those two")
 			board.shake(i)
+			play("wrong")
 			return
-		play("pick", -4.0)
+		# Not a match: say so, and carry on from the tile just clicked.
+		play("wrong", -3.0)
+		board.shake(a)
 		_select(i)
 
 
@@ -436,16 +441,14 @@ func _play(tiles: Array) -> void:
 		if cleared.is_empty():
 			play("pick")
 		else:
-			board.clear_triple(cleared, tiles[0])
-			play("pair")
 			_count_chain()
+			board.clear_triple(cleared, tiles[0], chain)
 	else:
 		if rules.variant == Rules.Variant_.RIVERS:
 			board.draw_path(rules.river_path(tiles[0], tiles[1]))
 		rules.take_pair(tiles[0], tiles[1])
-		board.take_away(tiles, 0.12 if rules.variant == Rules.Variant_.RIVERS else 0.0)
-		play("pair")
 		_count_chain()
+		board.take_away(tiles, 0.12 if rules.variant == Rules.Variant_.RIVERS else 0.0, chain)
 	_changed()
 
 
@@ -676,7 +679,7 @@ func _won() -> void:
 	var broken: Array = records.game_won(rules.variant, rules.layout, rules.level, elapsed, best_chain, helped)
 	records.save_game({})
 	_update_ui()
-	_after(0.45, func(): show_won(broken, helped))
+	_after(1.0, func(): show_won(broken, helped))
 
 
 func show_won(broken: Array, helped: bool) -> void:
@@ -873,6 +876,7 @@ func show_options() -> void:
 	rows.custom_minimum_size.x = 640
 	rows.add_child(_option("When victory is assured", "Kicks in only when no possible play can lose. The clock keeps running while it does.",
 		["Finish for me", "Ask me first", "Let me play it out"], "finish", Finish.ASK))
+	rows.add_child(_option("Match animation", "", ["Full", "Simple"], "effects", 0))
 	rows.add_child(_option("Fireworks", "", ["For new records", "For every win", "Never"], "fireworks", 0))
 	rows.add_child(_option("Tile faces", "Numbers and letters help if you don't read Chinese.", ["Traditional", "With numbers and letters"], "labels", 0))
 	rows.add_child(_option("Blocked tiles", "", ["Shaded", "Same as the rest"], "shade", 0))
@@ -905,6 +909,7 @@ func _apply_settings() -> void:
 	records.set_setting("sound", records.setting("mute", 0) == 0)
 	board.set_backs(Board.BACKS.keys()[records.setting("backs", 0)])
 	board.set_table(Board.TABLES.keys()[records.setting("table", 0)])
+	board.effects = records.setting("effects", 0) == 0
 	board.shade_blocked = records.setting("shade", 0) == 0
 	if board.labels != (records.setting("labels", 0) == 1):
 		board.set_labels(not board.labels)

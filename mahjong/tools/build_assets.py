@@ -4,6 +4,7 @@ want to change the art; the results are committed.
 
   build_assets.py mesh  <mahjong-model-dir with scene.gltf>   -> tile.obj
   build_assets.py maps  <atlas.png>                          -> normal map
+  build_assets.py wrong <out.wav>                            -> wrong-move sound
 
 Sources and licences are listed in ../CREDITS.md. The face atlases come from
 build_faces.js.
@@ -71,5 +72,29 @@ def maps(atlas):
     Image.fromarray(((n * .5 + .5) * 255).astype("uint8")).save(Path(atlas).with_name(Path(atlas).stem + "_normal.png"))
 
 
+def wrong(out):
+    """Two falling knocks on hollow wood: clearly a "no", but not a buzzer."""
+    import wave
+    import numpy as np
+    rate = 44100
+    t = np.arange(int(rate * .42)) / rate
+    mix = np.zeros_like(t)
+    noise = np.random.default_rng(3).normal(size=t.size)
+    for start, hz, vol in ((0.0, 311, .8), (.115, 220, 1.0)):
+        u = np.clip(t - start, 0, None)
+        on = t >= start
+        bend = hz * (1 + .12 * np.exp(-u * 60))          # a tap starts slightly sharp
+        phase = 2 * np.pi * np.cumsum(bend * on) / rate
+        knock = (np.sin(phase) * np.exp(-u * 17) + .45 * np.sin(phase * 2.74) * np.exp(-u * 42)
+                 + .35 * np.sin(phase * .5) * np.exp(-u * 13) + .22 * noise * np.exp(-u * 420))
+        mix += vol * knock * on * np.minimum(u * 1500, 1)
+    mix *= np.minimum((t[-1] - t) * 60, 1) * .6 / np.abs(mix).max()
+    with wave.open(out, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes((mix * 32767).astype("<i2").tobytes())
+
+
 if __name__ == "__main__":
-    {"mesh": mesh, "maps": maps}[sys.argv[1]](sys.argv[2])
+    {"mesh": mesh, "maps": maps, "wrong": wrong}[sys.argv[1]](sys.argv[2])
