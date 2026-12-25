@@ -6,9 +6,9 @@ extends RefCounted
 const Rules = preload("res://scripts/rules.gd")
 const Column = preload("res://scripts/column.gd")
 const LEVELS := ["Easy", "Medium", "Hard"]
-const ABOUT := ["Misjudges the odds a lot, and averages about 200 points.",
-	"Makes some mistakes, and averages about 250 points.",
-	"Plays the odds almost perfectly, and averages about 298 points."]
+const ABOUT := ["Misjudges the odds a lot, and averages about 200 points by the usual rules.",
+	"Makes some mistakes, and averages about 250 points by the usual rules.",
+	"Plays the odds almost perfectly, and averages about 298 points by the usual rules."]
 const SLIPS := [14.0, 6.5, 0.0]        # how far off a judgement can be, in points
 const TABLE := 2 * 64 * 32768 * 2
 

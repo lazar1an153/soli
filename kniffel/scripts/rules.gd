@@ -20,14 +20,14 @@ static func names(english: bool) -> Array:
 
 
 ## How a box scores, in one sentence.
-static func about(cat: int, all_dice := false) -> String:
+static func about(cat: int, all_dice := false, matching := false) -> String:
 	if cat < 6:
 		return "Add up the %s." % ENGLISH[cat].to_lower()
 	match cat:
 		PAIR: return "Two the same. " + ("Add up all five dice." if all_dice else "Add up your highest pair.")
 		PAIRS: return "Two different pairs. " + ("Add up all five dice." if all_dice else "Add up those four dice.")
-		THREE: return "Three the same. Add up all five dice."
-		FOUR: return "Four the same. Add up all five dice."
+		THREE: return "Three the same. Add up " + ("those three dice." if matching else "all five dice.")
+		FOUR: return "Four the same. Add up " + ("those four dice." if matching else "all five dice.")
 		HOUSE: return "Three of one number and two of another. 25 points."
 		SMALL: return "Four in a row, such as 2 3 4 5. 30 points."
 		LARGE: return "Five in a row. 40 points."
@@ -43,7 +43,9 @@ static func counts(dice: Array) -> Array:
 	return c
 
 
-static func points(cat: int, dice: Array, all_dice := false) -> int:
+## House rules: `all_dice` makes pairs count all five dice, and `matching` makes
+## Dreierpasch and Viererpasch count only the three or four that match.
+static func points(cat: int, dice: Array, all_dice := false, matching := false) -> int:
 	var c := counts(dice)
 	if cat < 6:
 		return c[cat] * (cat + 1)
@@ -64,9 +66,9 @@ static func points(cat: int, dice: Array, all_dice := false) -> int:
 		PAIRS:
 			return 0 if pairs.size() < 2 else (sum if all_dice else 2 * (pairs[0] + pairs[1]))
 		THREE:
-			return sum if most >= 3 else 0
+			return 0 if most < 3 else (3 * (c.find(most) + 1) if matching else sum)
 		FOUR:
-			return sum if most >= 4 else 0
+			return 0 if most < 4 else (4 * (c.find(most) + 1) if matching else sum)
 		HOUSE:
 			return 25 if c.has(3) and c.has(2) else 0
 		SMALL:
@@ -76,3 +78,12 @@ static func points(cat: int, dice: Array, all_dice := false) -> int:
 		FIVE:
 			return 50 if most == 5 else 0
 	return sum
+
+
+## The most a box can earn under these house rules.
+static func most_points(cat: int, all_dice := false, matching := false) -> int:
+	if all_dice and cat in [PAIR, PAIRS]:
+		return 30 if cat == PAIR else 28
+	if matching and cat in [THREE, FOUR]:
+		return 18 if cat == THREE else 24
+	return MOST[cat]

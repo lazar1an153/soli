@@ -209,6 +209,7 @@ func _set_table() -> void:
 	var fresh := func() -> RefCounted:
 		var c := Column.new()
 		c.all_dice = records.setting("pairs_all", false)
+		c.matching = records.setting("matching", false)
 		c.wild = records.setting("extra", true)
 		return c
 	players = []
@@ -553,16 +554,15 @@ func _hold_number(n: int) -> void:
 			_on_die(i)
 
 
-func show_setup() -> void:
-	var pick := {"rival": rival, "level": level}
+func show_setup(pick := {"rival": rival, "level": level}) -> void:
 	var about := UI.label("", 18, UI.SOFT, 560)
 	var levels := UI.column([UI.label("How good is it?", 17, UI.SOFT)], 9)
-	levels.add_child(UI.choice(Solver.LEVELS, level, func(i):
+	levels.add_child(UI.choice(Solver.LEVELS, pick.level, func(i):
 		pick.level = i
 		about.text = Solver.ABOUT[i]))
 	levels.add_child(about)
-	about.text = Solver.ABOUT[level]
-	levels.modulate.a = 1.0 if rival == COMPUTER else 0.0
+	about.text = Solver.ABOUT[pick.level]
+	levels.modulate.a = 1.0 if pick.rival == COMPUTER else 0.0
 	var go := func():
 		rival = pick.rival
 		level = pick.level
@@ -572,16 +572,18 @@ func show_setup() -> void:
 	var rows := [UI.label("Soli Kniffel", 38),
 		UI.label("Three throws a turn, fifteen boxes to fill. The most points wins.", 19, UI.INK, 560),
 		UI.label("Play against", 17, UI.SOFT),
-		UI.choice(["The computer", "A friend, taking turns", "Nobody"], rival, func(i):
+		UI.choice(["The computer", "A friend, taking turns", "Nobody"], pick.rival, func(i):
 			pick.rival = i
 			levels.modulate.a = 1.0 if i == COMPUTER else 0.0),
 		levels, _gap(4)]
 	var foot := [UI.spacer(), UI.button("Play", go, true)]
 	if not over:
 		foot.push_front(UI.button("Back to the game", close_overlay))
+		foot.insert(1, UI.button("House rules", func(): show_house_rules(func(): show_setup(pick))))
 		rows.append(UI.label("Starting a new game drops the one on the table.", 16, UI.CORAL))
 	else:
 		foot.push_front(UI.button("Rules", show_help))
+		foot.insert(1, UI.button("House rules", func(): show_house_rules(func(): show_setup(pick))))
 	rows.append(UI.row(foot))
 	_open(UI.column(rows, 11), go)
 
@@ -660,14 +662,29 @@ func show_options() -> void:
 	add.call(right, "Speed", ["Normal", "Fast"], int(records.setting("fast", false)), func(i):
 		records.set_setting("fast", i == 1)
 		tray.speed = .55 if i else 1.0)
-	add.call(right, "1 Paar and 2 Paare count", ["Only the pairs", "All five dice"], int(records.setting("pairs_all", false)), toggle.call("pairs_all"))
-	add.call(right, "Another 5 Gleiche after the first", ["Nothing extra", "+50, and fits any box"], int(records.setting("extra", true)), toggle.call("extra"))
-	right.append(UI.label("The last two change from the next game.", 16, UI.SOFT, 380))
+	right.append(UI.label("House rules", 17, UI.SOFT))
+	right.append(UI.row([UI.button("Change how boxes score", func(): show_house_rules(show_options))]))
 	for side in [left, right]:
 		for c in side:
 			c.custom_minimum_size.x = 390
 	_open(UI.column([UI.label("Options", 34), UI.row([UI.column(left, 10), UI.column(right, 10)], 44),
 		UI.row([UI.button("Credits", show_credits), UI.spacer(), UI.button("Done", close_overlay, true)])], 14), close_overlay)
+
+
+## Other ways to score. `back` is the panel to return to.
+func show_house_rules(back: Callable) -> void:
+	var names := Rules.names(records.setting("english", false))
+	var rows := [UI.label("House rules", 34)]
+	for r in [
+		["%s and %s count" % [names[Rules.THREE], names[Rules.FOUR]], "matching", ["All five dice", "Only the matching dice"], false],
+		["%s and %s count" % [names[Rules.PAIR], names[Rules.PAIRS]], "pairs_all", ["Only the pairs", "All five dice"], false],
+		["A second Kniffel, or a third", "extra", ["No bonus", "+50, and it fits any free box"], true],
+	]:
+		rows.append(UI.label(r[0], 17, UI.SOFT))
+		rows.append(UI.choice(r[2], int(records.setting(r[1], r[3])), func(i): records.set_setting(r[1], i == 1)))
+	rows.append(UI.label("With no bonus, a later Kniffel scores like any other throw. Changes start with the next game.", 16, UI.SOFT, 520))
+	rows.append(UI.row([UI.spacer(), UI.button("Done", back, true)]))
+	_open(UI.column(rows, 11), back)
 
 
 func show_help() -> void:
@@ -680,8 +697,8 @@ func show_help() -> void:
 	grid.add_child(UI.label("Add up the dice showing that number. 63 or more in all earns 35 extra.", 17, UI.SOFT))
 	for cat in range(6, Rules.COUNT):
 		grid.add_child(UI.label(names[cat], 17))
-		grid.add_child(UI.label(Rules.about(cat, records.setting("pairs_all", false)), 17, UI.SOFT))
-	var extra := "A Kniffel after the first earns 50 extra and can go in any free box for that box's most points." if records.setting("extra", true) else "A Kniffel after the first earns nothing extra."
+		grid.add_child(UI.label(Rules.about(cat, records.setting("pairs_all", false), records.setting("matching", false)), 17, UI.SOFT))
+	var extra := "A Kniffel after the first earns 50 extra and can go in any free box for that box's most points." if records.setting("extra", true) else "A Kniffel after the first earns no bonus."
 	var go: Callable = close_overlay if not over else show_setup
 	_open(UI.column([UI.label("Rules", 34),
 		UI.label("Throw up to three times. After each throw, click the dice you want to keep; click again to put one back. Then write the result in a free box. If nothing fits, cross one out.", 18, UI.INK, 720),

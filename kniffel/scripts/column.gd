@@ -6,6 +6,7 @@ const Rules = preload("res://scripts/rules.gd")
 var boxes: Array = []          # points, or null while a box is empty
 var extras := 0                # further "5 Gleiche" after the first
 var all_dice := false          # house rule: pairs count all five dice
+var matching := false         # house rule: Dreierpasch and Viererpasch count only the matching dice
 var wild := true               # further "5 Gleiche" earn 50 and fit any box
 
 
@@ -28,7 +29,7 @@ func joker(dice: Array) -> bool:
 
 ## What the dice would score in a box, without the extra 50.
 func worth(cat: int, dice: Array) -> int:
-	return Rules.MOST[cat] if joker(dice) else Rules.points(cat, dice, all_dice)
+	return Rules.most_points(cat, all_dice, matching) if joker(dice) else Rules.points(cat, dice, all_dice, matching)
 
 
 func write(cat: int, dice: Array) -> int:

@@ -264,7 +264,8 @@ func _explain() -> String:
 		return ""
 	var what: Variant = ROWS[_hover]
 	if what is int:
-		return Rules.about(what, columns[0].col != null and columns[0].col.all_dice)
+		var col: RefCounted = columns[0].col
+		return Rules.about(what, col != null and col.all_dice, col != null and col.matching)
 	return {"bonus": "63 points in the upper boxes earn 35 more. That's three of each number.",
 		"upper": "The upper boxes added up.", "upper_all": "The upper boxes with the bonus.",
 		"lower": "The lower boxes added up.", "total": "Everything added up."}[what]

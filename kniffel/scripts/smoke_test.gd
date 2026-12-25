@@ -223,6 +223,29 @@ func _edges():
 	main.new_game()
 	await rest(3.0)
 	check(main.throws == 0, "the computer stops when its game is dropped")
+	# House rules, set by clicking.
+	main.over = true
+	main.show_setup()
+	await frames(3)
+	click_on(button("A friend, taking turns"))
+	click_on(button("House rules"))
+	await frames(3)
+	await shot("50_house_rules")
+	click_on(button("Only the matching dice"))
+	click_on(button("No bonus"))
+	click_on(button("Done"))
+	await frames(3)
+	click_on(button("Play"))
+	await frames(3)
+	var house: RefCounted = main.players[0].col
+	house.boxes[Rules.FIVE] = 50
+	check(main.rival == main.FRIEND, "the new game panel remembers its choices")
+	main.rival = main.ALONE
+	check(house.worth(Rules.THREE, [4, 4, 4, 1, 6]) == 12 and house.worth(Rules.FOUR, [5, 5, 5, 5, 6]) == 20 and not house.joker([2, 2, 2, 2, 2]),
+		"house rules apply from the next game")
+	main.records.set_setting("matching", false)
+	main.records.set_setting("extra", true)
+	main.new_game()
 	# A further Kniffel.
 	var col: RefCounted = main.players[0].col
 	col.boxes[Rules.FIVE] = 50

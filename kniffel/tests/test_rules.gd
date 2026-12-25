@@ -37,11 +37,15 @@ func boxes() -> void:
 	]:
 		check(Rules.points(t[0], t[1]) == t[2], "%s of %s is %d" % [Rules.GERMAN[t[0]], t[1], t[2]])
 	check(Rules.points(Rules.PAIR, [5, 5, 2, 2, 6], true) == 20 and Rules.points(Rules.PAIRS, [5, 5, 2, 2, 6], true) == 20, "the house rule counts all dice for pairs")
-	for cat in Rules.COUNT:
-		var most := 0
-		for a in 7776:
-			most = maxi(most, Rules.points(cat, [a % 6 + 1, a / 6 % 6 + 1, a / 36 % 6 + 1, a / 216 % 6 + 1, a / 1296 + 1]))
-		check(most == Rules.MOST[cat], "the most for %s is %d" % [Rules.GERMAN[cat], most])
+	for t in [[Rules.THREE, [4, 4, 4, 1, 6], 12], [Rules.THREE, [5, 5, 5, 5, 6], 15], [Rules.THREE, [4, 4, 1, 1, 6], 0],
+		[Rules.FOUR, [6, 2, 2, 2, 2], 8], [Rules.FOUR, [3, 3, 3, 3, 3], 12], [Rules.FOUR, [2, 2, 2, 6, 6], 0], [Rules.CHANCE, [4, 4, 4, 1, 6], 19]]:
+		check(Rules.points(t[0], t[1], false, true) == t[2], "with only matching dice, %s of %s is %d" % [Rules.GERMAN[t[0]], t[1], t[2]])
+	for house in 4:
+		for cat in Rules.COUNT:
+			var most := 0
+			for a in 7776:
+				most = maxi(most, Rules.points(cat, [a % 6 + 1, a / 6 % 6 + 1, a / 36 % 6 + 1, a / 216 % 6 + 1, a / 1296 + 1], house & 1, house & 2))
+			check(most == Rules.most_points(cat, house & 1, house & 2), "the most for %s is %d, house rules %d" % [Rules.GERMAN[cat], most, house])
 
 
 func columns() -> void:
@@ -60,6 +64,12 @@ func columns() -> void:
 	check(c.joker([2, 2, 2, 2, 2]) and c.write(Rules.LARGE, [2, 2, 2, 2, 2]) == 40 and c.total() == 140, "a further one fits any box and earns 50")
 	c.wild = false
 	check(c.worth(Rules.SMALL, [2, 2, 2, 2, 2]) == 0, "unless that rule is off")
+	var before := c.total()
+	c.write(Rules.TWOS, [2, 2, 2, 2, 2])
+	check(c.total() == before + 10 and c.extras == 1, "and then a further one earns only its box")
+	c.wild = true
+	c.matching = true
+	check(c.worth(Rules.THREE, [2, 2, 2, 2, 2]) == 18, "a joker earns the most the house rules allow")
 	c = Column.new()
 	c.write(Rules.FIVE, [4, 4, 4, 4, 1])
 	check(not c.joker([2, 2, 2, 2, 2]), "a crossed out 5 Gleiche earns nothing more")

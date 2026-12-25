@@ -29,8 +29,9 @@ Anyway**. After that it opens normally.
 | Chance | All five dice, added up |
 
 A further 5 Gleiche after one that scored earns 50 extra and fits any free box for
-that box's most points, as in the Kniffel rules. Two house rules are in the
-options: pairs can count all five dice, and further 5 Gleiche can count nothing extra.
+that box's most points, as in the Kniffel rules. **House rules**, on the
+new game panel, can make Dreierpasch and Viererpasch count only the matching dice, make
+pairs count all five dice, and drop the bonus for further 5 Gleiche.
 
 Finished games go on a sheet of six, like the printed block.
 
