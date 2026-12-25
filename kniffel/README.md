@@ -54,8 +54,9 @@ every number is equally likely, for you and for the computer.
 
 It uses a table of the points a perfect player can still expect from every possible
 sheet (`tools/build_table.c`). **Hard** follows it and averages about 295 points;
-**Medium** and **Easy** misjudge the odds and average about 250 and 200. No level throws
-away a finished Full House, Große Straße or 5 Gleiche while its box is free. It plays
+**Medium** and **Easy** misjudge the odds and average about 250 and 210. No level throws
+away a finished Full House, Große Straße or 5 Gleiche while its box is free.
+Easy and Medium cross a box out only when that is the best move. It plays
 for the most points and doesn't look at your score.
 
 ## Build and test

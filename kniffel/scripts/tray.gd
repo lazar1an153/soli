@@ -96,6 +96,7 @@ var _die_mat := ShaderMaterial.new()
 var _felt_mat := StandardMaterial3D.new()
 var _epoch := 0                        # goes up when everything is reset; older animations then stop
 var _tweens: Array = []
+var _gliding: Array = [null, null, null, null, null]      # the move each die is making
 var _rng := RandomNumberGenerator.new()
 var _last_knock := 0
 var _hurried := false
@@ -472,11 +473,14 @@ func _glide(i: int, to: Transform3D, seconds: float, height := 1.4) -> Tween:
 	var d: RigidBody3D = _dice[i]
 	var from := d.transform
 	d.freeze = true
+	if _gliding[i] and _gliding[i].is_valid():
+		_gliding[i].kill()             # a die can be thrown while it's still on its way back
 	if quick:
 		d.transform = to
 	var q0 := from.basis.get_rotation_quaternion()
 	var q1 := to.basis.get_rotation_quaternion()
 	var t := _tween()
+	_gliding[i] = t
 	t.tween_method(func(k: float):
 		d.transform = Transform3D(Basis(q0.slerp(q1, k)), from.origin.lerp(to.origin, k) + Vector3.UP * sin(PI * k) * height),
 		0.0, 1.0, .001 if quick else seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)

@@ -29,6 +29,7 @@ var helped := false                # a tip was used, so the game doesn't count f
 var starter := 0                   # who began the last game; the other begins the next
 
 var pace := 1.0                    # below 1 the computer thinks more briefly
+var _news := ""                    # what the computer just did, shown until you throw
 var _run := 0                      # goes up with every new game; the computer's old moves then stop
 var _root := Control.new()
 var _bar: HBoxContainer
@@ -164,6 +165,7 @@ func _lay_out() -> void:
 	var controls: Control = _root.get_node("Controls")
 	controls.reset_size()
 	controls.position = Vector2(16 + (left - controls.size.x) / 2, s.y - controls.size.y - 16)
+	_status.add_theme_font_size_override("font_size", UI.fit(UI.font(700), _status.text, left - 10, 21))
 	_status.position = Vector2(16, controls.position.y - 40)
 	_status.size = Vector2(left, 30)
 	tray.area = Rect2(20, 122, left - 8, _status.position.y - 128)
@@ -229,6 +231,7 @@ func _set_table() -> void:
 	sheet.active = -1
 	sheet.dice = []
 	sheet.last = [-1, -1]
+	_news = ""
 	sheet.english = records.setting("english", false)
 	sheet.owner_name = {COMPUTER: "against the computer", FRIEND: "two players", ALONE: "on my own"}[rival]
 	refresh()
@@ -282,7 +285,7 @@ func refresh() -> void:
 		if tray.busy:
 			_status.text = ""
 		elif throws == 0:
-			_status.text = who + ("Your turn. Throw the dice." if who == "" else "throw the dice.")
+			_status.text = _news if _news else who + ("Your turn. Throw the dice." if who == "" else "throw the dice.")
 		elif throws < THROWS:
 			_status.text = who + ("Click the dice you want to keep, or a box to write in." if tray.held.has(false) else "All kept. Now choose a box.")
 		else:
@@ -302,6 +305,9 @@ func throw() -> void:
 func _throw():
 	var mine := _run
 	throws += 1
+	if sheet.last[0] != turn:          # the mark belongs to the dice that are now being picked up
+		sheet.last = [-1, -1]
+	_news = ""
 	tray.throw()
 	refresh()
 	while tray.busy:
@@ -361,6 +367,11 @@ func _write(cat: int) -> void:
 	var had: int = col.bonus()
 	var joker: bool = col.joker(tray.values)
 	var p: int = col.write(cat, tray.values)
+	var box: String = Rules.names(sheet.english)[cat]
+	if players[turn].computer:
+		var shown: Array = tray.values.duplicate()
+		shown.sort()
+		_news = "The computer had %s and %s." % [" ".join(shown.map(str)), "wrote %d in %s" % [p, box] if p else "crossed out %s" % box]
 	tray.unmark()
 	sheet.wrote(turn, cat)
 	sound("write" if p else "cross")

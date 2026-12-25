@@ -115,6 +115,16 @@ func odds() -> void:
 	check(s.choose_keep(c, [2, 3, 4, 5, 6], 2) == [2, 3, 4, 5, 6], "it stops on a straight")
 	check(s.choose_box(c, [2, 3, 4, 5, 6]) == Rules.LARGE, "and writes it down")
 	for level in 3:
+		for k in 300:
+			var some := Column.new()
+			var roll: Array = range(5).map(func(_i): return rng.randi_range(1, 6))
+			for cat in Rules.COUNT:
+				if rng.randf() < k / 330.0:
+					some.boxes[cat] = 0
+			if some.full():
+				continue
+			var got := s.choose_box(some, roll, level)
+			check(some.is_free(got) and (some.worth(got, roll) > 0 or s.choose_free(some, roll) == got), "%s only crosses out a box when that's best" % Solver.LEVELS[level])
 		for k in 60:
 			for t in [[Rules.LARGE, [1, 2, 3, 4, 5]], [Rules.HOUSE, [2, 2, 2, 1, 1]], [Rules.FIVE, [1, 1, 1, 1, 1]]]:
 				var free := Column.new()

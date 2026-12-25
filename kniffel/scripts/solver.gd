@@ -6,10 +6,10 @@ extends RefCounted
 const Rules = preload("res://scripts/rules.gd")
 const Column = preload("res://scripts/column.gd")
 const LEVELS := ["Easy", "Medium", "Hard"]
-const ABOUT := ["Misjudges the odds a lot, and averages about 200 points by the usual rules.",
+const ABOUT := ["Misjudges the odds a lot, and averages about 210 points by the usual rules.",
 	"Makes some mistakes, and averages about 250 points by the usual rules.",
 	"Plays the odds almost perfectly, and averages about 295 points by the usual rules."]
-const SLIPS := [16.0, 7.5, 0.0]        # how far off a judgement can be, in points
+const SLIPS := [22.0, 7.5, 0.0]        # how far off a judgement can be, in points
 const TABLE := 2 * 64 * 32768 * 2
 
 var rng := RandomNumberGenerator.new()
@@ -209,14 +209,20 @@ func choose_box(col: Column, dice: Array, level := 2) -> int:
 	return choose_free(col, dice, level)
 
 
-## The free box that leaves the most points to expect.
+## The free box that leaves the most points to expect. A careless player may pick a
+## worse box to write in, but only crosses one out when that really is the best move.
 func choose_free(col: Column, dice: Array, level := 2) -> int:
 	var values := box_values(col, dice)
+	var pick: int = values.keys()[0]
+	for cat in values:
+		if values[cat] > values[pick]:
+			pick = cat
+	if SLIPS[level] == 0.0 or col.worth(pick, dice) == 0:
+		return pick
 	var best := -INF
-	var pick := -1
 	for cat in values:
 		var v: float = values[cat] + rng.randfn(0, SLIPS[level] * .5)
-		if v > best:
+		if v > best and col.worth(cat, dice) > 0:
 			best = v
 			pick = cat
 	return pick

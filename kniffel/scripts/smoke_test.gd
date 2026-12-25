@@ -225,6 +225,35 @@ func _edges():
 	main.new_game()
 	await rest(3.0)
 	check(main.throws == 0, "the computer stops when its game is dropped")
+	# What the computer did stays readable until your next throw.
+	main.rival = main.COMPUTER
+	main.starter = 0
+	tray.quick = true
+	main.new_game()
+	await until(my_move)
+	await frames(3)
+	check(main._status.text.begins_with("The computer had") and main.sheet.last[0] == 1, "it says what the computer did: " + main._status.text)
+	check(main._status.size.x <= main.sheet.position.x, "and that fits beside the sheet")
+	await shot("51_news")
+	click_on(main._roll)
+	await until(func(): return my_move() and main.throws == 1)
+	check(main.sheet.last[0] == -1 and not main._status.text.begins_with("The computer had"), "and clears when you throw")
+	tray.quick = false
+	main.rival = main.ALONE
+	# A die thrown again while it's still on its way back from the ledge.
+	for hurry in 3:
+		main.new_game()
+		tray.hurry = hurry
+		await frames(3)
+		key(KEY_SPACE)
+		await until(func(): return my_move() and main.throws == 1)
+		click(tray.seen_at(0))
+		await rest(.4)
+		click(tray.seen_at(0))
+		key(KEY_SPACE)
+		await until(func(): return my_move() and main.throws == 2)
+		check(range(5).all(func(i): return tray._flat(i) and tray.top(tray._dice[i].basis) == tray.values[i]), "the dice read as they lie, speed %d" % hurry)
+	tray.hurry = 0
 	# House rules, set by clicking.
 	main.over = true
 	main.show_setup()
