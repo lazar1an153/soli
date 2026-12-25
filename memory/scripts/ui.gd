@@ -1,22 +1,28 @@
 extends RefCounted
 ## The look of the interface: one theme and a few small building blocks.
 
-const INK := Color("203044")
-const SOFT := Color("5c6b7c")
-const CREAM := Color("fffaf0")
-const LINE := Color("d9d2c3")
-const YELLOW := Color("ffc857")
-const CORAL := Color("f2704f")
-const GREEN := Color("2f9e63")
-const NIGHT := Color("173a56")
-const FONT := preload("res://assets/fonts/Nunito.ttf")
+const INK := Color("26231d")
+const SOFT := Color("665e50")
+const IVORY := Color("f7f3ea")
+const LINE := Color("d3cab6")
+const BRASS := Color("c9a86a")
+const RUST := Color("a23c2c")
+const GREEN := Color("2c5a47")
+const SHADE := Color("0e1c17")
+const SANS := preload("res://assets/fonts/SourceSans3.ttf")
+const SERIF := preload("res://assets/fonts/EBGaramond.ttf")
 
 
-static func font(weight := 700) -> Font:
+static func font(weight := 500, base: FontFile = SANS) -> Font:
 	var f := FontVariation.new()
-	f.base_font = FONT
+	f.base_font = base
 	f.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): weight}
 	return f
+
+
+## For names and headings.
+static func title_font() -> Font:
+	return font(600, SERIF)
 
 
 static func box(bg: Color, radius := 12, border := Color.TRANSPARENT, pad := Vector2(18, 10), width := 2) -> StyleBoxFlat:
@@ -35,21 +41,24 @@ static func box(bg: Color, radius := 12, border := Color.TRANSPARENT, pad := Vec
 
 static func theme() -> Theme:
 	var t := Theme.new()
-	t.default_font = font(700)
-	t.default_font_size = 18
+	t.default_font = font()
+	t.default_font_size = 19
 	t.set_color("font_color", "Label", INK)
-	t.set_stylebox("normal", "Button", box(Color.WHITE, 12, LINE))
-	t.set_stylebox("hover", "Button", box(Color("fff3d6"), 12, YELLOW))
-	t.set_stylebox("pressed", "Button", box(YELLOW, 12, Color("d99a1e")))
-	t.set_stylebox("hover_pressed", "Button", box(YELLOW.lightened(.15), 12, Color("d99a1e")))
-	t.set_stylebox("disabled", "Button", box(Color(1, 1, 1, .5), 12, Color(LINE, .5)))
-	var f := box(Color.TRANSPARENT, 12, CORAL, Vector2(18, 10), 3)
+	t.set_stylebox("normal", "Button", box(Color("fdfbf6"), 6, LINE, Vector2(18, 9), 1))
+	t.set_stylebox("hover", "Button", box(Color("f1ead9"), 6, BRASS, Vector2(18, 9), 1))
+	t.set_stylebox("pressed", "Button", box(GREEN, 6, GREEN, Vector2(18, 9), 1))
+	t.set_stylebox("hover_pressed", "Button", box(GREEN.lightened(.08), 6, GREEN, Vector2(18, 9), 1))
+	t.set_stylebox("disabled", "Button", box(Color(1, 1, 1, .4), 6, Color(LINE, .5), Vector2(18, 9), 1))
+	var f := box(Color.TRANSPARENT, 8, BRASS, Vector2(18, 9), 3)
 	f.draw_center = false
+	f.set_expand_margin_all(3)
 	t.set_stylebox("focus", "Button", f)
-	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+	for c in ["font_color", "font_hover_color", "font_focus_color"]:
 		t.set_color(c, "Button", INK)
+	for c in ["font_pressed_color", "font_hover_pressed_color"]:
+		t.set_color(c, "Button", IVORY)
 	t.set_color("font_disabled_color", "Button", Color(INK, .4))
-	t.set_stylebox("panel", "PanelContainer", box(CREAM, 22, Color.TRANSPARENT, Vector2(34, 28)))
+	t.set_stylebox("panel", "PanelContainer", box(IVORY, 10, BRASS, Vector2(38, 30), 1))
 	t.set_constant("separation", "HBoxContainer", 10)
 	t.set_constant("separation", "VBoxContainer", 10)
 	return t
@@ -58,10 +67,10 @@ static func theme() -> Theme:
 static func label(text: String, size := 18, color := INK, wrap := 0.0) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
+	l.add_theme_font_size_override("font_size", size)
 	if size >= 26:
-		l.add_theme_font_override("font", font(900))
+		l.add_theme_font_override("font", title_font())
 	if wrap > 0.0:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size.x = wrap
@@ -74,9 +83,11 @@ static func button(text: String, action: Callable, primary := false) -> Button:
 	b.pressed.connect(action)
 	if primary:
 		b.add_theme_font_size_override("font_size", 21)
-		b.add_theme_stylebox_override("normal", box(YELLOW, 14, Color.TRANSPARENT, Vector2(30, 12)))
-		b.add_theme_stylebox_override("hover", box(YELLOW.lightened(.3), 14, Color.TRANSPARENT, Vector2(30, 12)))
-		b.add_theme_stylebox_override("pressed", box(YELLOW.darkened(.12), 14, Color.TRANSPARENT, Vector2(30, 12)))
+		b.add_theme_stylebox_override("normal", box(GREEN, 6, Color.TRANSPARENT, Vector2(32, 11)))
+		b.add_theme_stylebox_override("hover", box(GREEN.lightened(.14), 6, Color.TRANSPARENT, Vector2(32, 11)))
+		b.add_theme_stylebox_override("pressed", box(GREEN.darkened(.2), 6, Color.TRANSPARENT, Vector2(32, 11)))
+		for c in ["font_color", "font_hover_color", "font_focus_color"]:
+			b.add_theme_color_override(c, IVORY)
 	return b
 
 

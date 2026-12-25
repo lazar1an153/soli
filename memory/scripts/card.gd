@@ -3,8 +3,8 @@ extends BaseButton
 
 const Pictures = preload("res://scripts/pictures.gd")
 const UI = preload("res://scripts/ui.gd")
-const EMBLEM = preload("res://assets/emblem.png")
-const CAPTION := 0.17                 # height of the name strip, as part of the picture
+const BACK = preload("res://assets/back.png")
+const CAPTION := 0.2                  # height of the name strip, as part of the picture
 
 var id := ""
 var up := false
@@ -25,6 +25,7 @@ var _lift := 0.0:
 var _flip: Tween
 var _hover: Tween
 static var _font: Font
+static var _title: Font
 
 
 func _init(id_ := "", up_ := false, caption_ := true) -> void:
@@ -33,15 +34,15 @@ func _init(id_ := "", up_ := false, caption_ := true) -> void:
 	caption = caption_
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	if _font == null:
-		_font = UI.font(800)
+		_font = UI.font(600)
 	mouse_entered.connect(_raise.bind(1.0))
 	mouse_exited.connect(_raise.bind(0.0))
 	resized.connect(func(): pivot_offset = size / 2)
 
 
 ## Width compared to height for a whole card.
-static func shape(picture_aspect: float, with_caption: bool) -> float:
-	return picture_aspect / (1.0 + (CAPTION * picture_aspect if with_caption else 0.0))
+static func shape(with_caption: bool) -> float:
+	return Pictures.ASPECT / (1.0 + (CAPTION if with_caption else 0.0))
 
 
 func set_id(id_: String) -> void:
@@ -101,32 +102,30 @@ func _raise(to: float) -> void:
 
 func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size)
-	var radius := int(size.x * .075)
-	r.position.y -= _lift * size.y * .025
-	var under := UI.box(Color(0, 0, 0, .2), radius)
-	under.shadow_color = Color(0, 0, 0, .1)
-	under.shadow_size = int(2 + 5 * _lift)
-	draw_style_box(under, Rect2(Vector2(0, size.x * .025), size))
-	draw_style_box(UI.box(UI.CREAM, radius), r)
-	var m := size.x * .045
+	var radius := int(size.x * .035)
+	r.position.y -= _lift * size.y * .02
+	var under := UI.box(Color(0, 0, 0, .25), radius)
+	under.shadow_color = Color(0, 0, 0, .13)
+	under.shadow_size = int(3 + 6 * _lift)
+	draw_style_box(under, Rect2(Vector2(0, size.x * .012), size))
+	draw_style_box(UI.box(UI.IVORY, radius), r)
+	var m := size.x * .035
+	var inner := r.grow(-m)
 	if up:
-		_draw_face(self, Rect2(r.position + Vector2(m, m), size - Vector2(m, m) * 2), id, caption)
+		draw_face(self, inner, id, caption)
 	else:
-		var inner := r.grow(-m)
-		draw_style_box(UI.box(UI.CORAL, int(radius * .7)), inner)
-		draw_style_box(UI.box(Color.TRANSPARENT, int(radius * .55), Color("ffb59c"), Vector2.ZERO, maxi(1, int(size.x * .012))), inner.grow(-m * .8))
-		var e := minf(inner.size.x, inner.size.y) * .66
-		draw_texture_rect(EMBLEM, Rect2(inner.get_center() - Vector2(e, e) / 2, Vector2(e, e)), false)
+		draw_photo(self, inner, BACK)
+		draw_rect(inner.grow(-m * .7), UI.BRASS, false, maxf(1.0, size.x * .006))
 	if dim > 0.0:
-		draw_style_box(UI.box(Color(UI.NIGHT, dim), radius), r)
+		draw_style_box(UI.box(Color(UI.SHADE, dim), radius), r)
 	if ring.a > 0.0:
-		draw_style_box(UI.box(Color.TRANSPARENT, radius + 4, ring, Vector2.ZERO, maxi(4, int(size.x * .035))), r.grow(size.x * .02))
+		draw_style_box(UI.box(Color.TRANSPARENT, radius + 4, ring, Vector2.ZERO, maxi(4, int(size.x * .025))), r.grow(size.x * .015))
 	elif has_focus(true):
-		draw_style_box(UI.box(Color.TRANSPARENT, radius + 4, UI.YELLOW, Vector2.ZERO, 5), r.grow(5))
+		draw_style_box(UI.box(Color.TRANSPARENT, radius + 4, UI.BRASS, Vector2.ZERO, 5), r.grow(5))
 	if badge != "":
 		var c := r.position + Vector2(size.x * .13, size.x * .13)
 		var k := size.x * .15
-		draw_circle(c, k + 3, UI.CREAM, true, -1, true)
+		draw_circle(c, k + 2, UI.BRASS, true, -1, true)
 		draw_circle(c, k, UI.GREEN, true, -1, true)
 		var fs := int(k * 1.25)
 		var w := _font.get_string_size(badge, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
@@ -134,24 +133,23 @@ func _draw() -> void:
 
 
 ## The picture side, on any canvas. Used for the small cards on the home screen too.
-static func _draw_face(on: CanvasItem, area: Rect2, id_: String, caption_: bool) -> void:
+static func draw_face(on: CanvasItem, area: Rect2, id_: String, caption_: bool) -> void:
 	var strip := area.size.y - (area.size.y / (1.0 + CAPTION)) if caption_ else 0.0
-	var pic := Rect2(area.position, Vector2(area.size.x, area.size.y - strip))
-	var tex := Pictures.texture(id_)
-	if Pictures.fills(id_):
-		# Cover the area, cutting off whatever doesn't fit.
-		var ts := tex.get_size()
-		var k := minf(ts.x / pic.size.x, ts.y / pic.size.y)
-		var part := pic.size * k
-		on.draw_texture_rect_region(tex, pic, Rect2((ts - part) / 2, part))
-	else:
-		on.draw_rect(pic, Pictures.tint(id_))
-		var e := minf(pic.size.x, pic.size.y) * .84
-		on.draw_texture_rect(tex, Rect2(pic.get_center() - Vector2(e, e) / 2, Vector2(e, e)), false)
+	draw_photo(on, Rect2(area.position, Vector2(area.size.x, area.size.y - strip)), Pictures.texture(id_))
 	if caption_:
-		if _font == null:
-			_font = UI.font(800)
+		if _title == null:
+			_font = UI.font(600)
+			_title = UI.title_font()
+		var large := area.size.x > 400          # one card on its own gets a heading
+		var f := _title if large else _font
 		var text := Pictures.label(id_)
-		var fs := UI.fit(_font, text, area.size.x * .96, int(strip * .72))
-		var w := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		on.draw_string(_font, Vector2(area.get_center().x - w / 2, area.end.y - strip / 2 + fs * .38), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UI.INK)
+		var fs := UI.fit(f, text, area.size.x * .98, mini(int(strip * .86), 46 if large else 23))
+		var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		on.draw_string(f, Vector2(area.get_center().x - w / 2, area.end.y - strip / 2 + fs * .36), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UI.INK)
+
+
+## Covers the area, cutting off whatever doesn't fit.
+static func draw_photo(on: CanvasItem, area: Rect2, tex: Texture2D) -> void:
+	var ts := tex.get_size()
+	var part := area.size * minf(ts.x / area.size.x, ts.y / area.size.y)
+	on.draw_texture_rect_region(tex, area, Rect2((ts - part) / 2, part))

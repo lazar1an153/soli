@@ -29,7 +29,7 @@ func deal(mode_: String, set_name: String, level_: int, players_: int, rng_seed:
 	match mode:
 		"homes":
 			for h in Pictures.HOMES:
-				groups.append(["pictures/" + h[0], "scenes/" + h[1]])
+				groups.append(["animals/" + h[0], "places/" + h[1]])
 		"cars":
 			for k in Pictures.CARS:
 				groups.append(["cars/%s_1" % k, "cars/%s_2" % k])

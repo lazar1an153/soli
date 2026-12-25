@@ -1,7 +1,7 @@
 extends Control
 ## A few seconds of fireworks, drawn over everything. Ignores the mouse.
 
-const COLORS := [Color("ffd166"), Color("ef476f"), Color("06d6a0"), Color("4cc9f0"), Color("f78c6b"), Color("c77dff")]
+const COLORS := [Color("e9c46a"), Color("f4e3b2"), Color("d99a5b"), Color("c9a86a"), Color("9fc9b4"), Color("f7f3ea")]
 const GRAVITY := 190.0
 const SPARKS := 110
 

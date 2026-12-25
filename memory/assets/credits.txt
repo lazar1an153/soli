@@ -1,12 +1,379 @@
 Soli Memory. No ads, no accounts, no network.
 
-Animals, food and things: Fluent Emoji by Microsoft, MIT licence.
-Font: Nunito by the Nunito Project Authors, SIL Open Font License 1.1.
+Fonts: EB Garamond by the EB Garamond Project Authors and Source Sans 3 by
+Adobe, SIL Open Font License 1.1.
 Engine: Godot Engine, MIT licence, godotengine.org/license.
-Landscapes, sounds and everything else: made for this game.
+Sounds, card backs and everything else: made for this game.
 
-Classic car photos, all cropped, under Creative Commons Attribution 2.0
-(creativecommons.org/licenses/by/2.0):
+The photographs, all cropped, are under Creative Commons Attribution 2.0
+(creativecommons.org/licenses/by/2.0).
+
+
+WILDLIFE
+
+Lion, by ajmexico
+    flickr.com/photos/ajmexico/4368739555
+Tiger, by Jeff Kubina
+    flickr.com/photos/kubina/7601553
+Amur Leopard, by William Warby
+    flickr.com/photos/wwarby/16209154424
+Snow Leopard, by Richard Turner
+    flickr.com/photos/ymmv/2729103816
+Cheetah, by Felinest
+    flickr.com/photos/felinest/4394870935
+Elephant, by Chris Eason
+    flickr.com/photos/mister-e/7012141791
+Giraffe, by Derek Keats
+    flickr.com/photos/dkeats/4193405362
+Zebra, by Martie Swart
+    flickr.com/photos/martie1swart/19301354610
+Rhino, by Chris Eason
+    flickr.com/photos/mister-e/2335496663
+Hippopotamus, by Jean
+    flickr.com/photos/7326810@N08/2098133107
+Backyard Fox, by Peter Morville
+    flickr.com/photos/morville/14177007312/
+Walking wolf, by Angell Williams
+    flickr.com/photos/53357045@N02/4973646708
+Montana Grizzly Encounter, by Pat (Cletch) Williams
+    flickr.com/photos/cletch/7984168488/
+Polar bear, by Jason Scragz
+    flickr.com/photos/scragz/131264654
+Stag, by epcp
+    flickr.com/photos/epcprince/4082218517
+Kangaroo, by Brenda Clarke
+    flickr.com/photos/brenda-starr/4617113683
+Koala, by Alberto ....
+    flickr.com/photos/albertoalerigi/19232811562
+curious Echidna, by Frankzed
+    flickr.com/photos/frankzed/10152155115
+Wombat, by Yvonne
+    flickr.com/photos/yvonne81/3592664626
+Emu, by blathlean
+    flickr.com/photos/blathlean/5479568573
+camel, by FLORA1
+    flickr.com/photos/flora1/2555423
+Gorilla, by Michael Lucas
+    flickr.com/photos/luke67/19262473640
+Orang Utan, by Phalinn Ooi
+    flickr.com/photos/phalinn/2917165493
+Snow Monkey (2), by Iain Cameron
+    flickr.com/photos/igcameron/15288783273
+River Otter, by sabianmaggy
+    flickr.com/photos/40765798@N00/429188518
+Hedgehog on street, by Tomi Tapio K
+    flickr.com/photos/tomitapio/4105705898
+Green Frog, by Andrew E. Russell
+    flickr.com/photos/25949441@N02/14323519932
+Sea turtle, by Ching
+    flickr.com/photos/36302473@N03/9471019062
+Seal m, by carolineCCB
+    flickr.com/photos/carolineccb/5316151033/
+Dolphin, by Ed Dunens
+    flickr.com/photos/blachswan/16047433605
+Humpback whale, by flickker photos
+    flickr.com/photos/38504374@N02/3591063943
+Killer Whale, by Amila Tennakoon
+    flickr.com/photos/lakpura/15354959769
+King Penguin, by dfaulder
+    flickr.com/photos/dfaulder/4312408025
+Barn Owl, by Mark Chambers
+    flickr.com/photos/27360534@N06/6729595459
+Bald Eagle, by Tim Taylor
+    flickr.com/photos/tmtt/14623741310
+Kingfisher, by coniferconifer
+    flickr.com/photos/conifer/15777719129
+Laughing Kookaburra, by vijay chennupati
+    flickr.com/photos/vijay_chennupati/4825659147/
+Pelican, by William Warby
+    flickr.com/photos/wwarby/19012048034
+Swan, by happymillerman
+    flickr.com/photos/happymillerman/21806077542
+Flamingo, by DRAMOS19
+    flickr.com/photos/28795465@N03/4789492757
+Peacock, by Becks
+    flickr.com/photos/littlemisspurps/14112713538
+Rainforest Scarlet Macaw, by carol patterson
+    flickr.com/photos/30565636@N05/5904362777
+Lorikeet, by Iain A Wanless
+    flickr.com/photos/reemul/5776740653
+Monarch, by Rick&Brenda Beerhorst
+    flickr.com/photos/studiobeerhorst/7773726888
+Dragonfly, by Nicola Centenaro
+    flickr.com/photos/centenico/6121723230
+Bee closeup, by Eje Gustafsson
+    flickr.com/photos/macahanc6r/5587430715
+Crab, by William Warby
+    flickr.com/photos/wwarby/4859127169
+Crocodile, by Jorge Láscar
+    flickr.com/photos/jlascar/4613007541
+Friesian cow, by muffinn
+    flickr.com/photos/mwf2005/7822271850
+Horse, by GPS 56
+    flickr.com/photos/91807507@N03/16479610385
+Goat, by Strange Ones
+    flickr.com/photos/strangeones/2954358117
+Fruit bat, by Richo.Fan
+    flickr.com/photos/richo-fan/4310074837
+puffin, by óskar elías sigurðsson
+    flickr.com/photos/oskaree/7767205818
+meerkat, by Dan Davison
+    flickr.com/photos/dannyboymalinga/4706863667
+Red Panda, by Matthijs Koster
+    flickr.com/photos/matthijskoster/746427079
+Panda, by George Lu
+    flickr.com/photos/gzlu/7708872342
+
+
+LANDSCAPES
+
+Sossusvlei Dunes, Namibia, by Rick McCharles
+    flickr.com/photos/rickmccharles/13420973914/
+Long Beach, by Sids1
+    flickr.com/photos/sids1/3386384014
+Beach, by Maggie
+    flickr.com/photos/38494596@N00/404940057
+Barn, by Scott McLeod
+    flickr.com/photos/mcleod/14493875154
+Reef, by Steve Garner
+    flickr.com/photos/22032337@N02/8313583903
+Waterlily, by Patrick Standish
+    flickr.com/photos/patrickstandish/4937176682
+Masai Mara, by Christopher Michel
+    flickr.com/photos/cmichel67/9675207062
+Ayers Rock/Uluru, by Robert Nyman
+    flickr.com/photos/robertnyman/189606845
+Karri forest, by Robert Young
+    flickr.com/photos/robertpaulyoung/2771508322
+Rainforest, by Victoria Reay
+    flickr.com/photos/vkreay/4131477599
+Mountains, by Jennifer C.
+    flickr.com/photos/29638108@N06/12865059223/
+Alpine meadow, by Tim Wilson
+    flickr.com/photos/timwilson/942104813
+Cave, by faeryhedgehog
+    flickr.com/photos/16971556@N06/5074754817
+River, by Jennifer C.
+    flickr.com/photos/29638108@N06/4638388660
+Lighthouse, by James Cull
+    flickr.com/photos/jamescull/5613919284
+Arenal Volcano-1, by Graeme Churchard
+    flickr.com/photos/graeme/5954730831
+Aurora Borealis, by Marcelo Quinan
+    flickr.com/photos/marceloquinan/10333472796
+Waterfall, by Fred Hsu
+    flickr.com/photos/fhsu/2947159265
+"New York Skyline Night Blur 2", by thenails
+    flickr.com/photos/thenails1/3407081120
+Vineyard, by Aidan
+    flickr.com/photos/aidanwojtas/2360786976
+Fall Road, by David Jakes
+    flickr.com/photos/jodotorg/8109128350
+Grand Canyon, by Lin Mei
+    flickr.com/photos/leomei/2602540192
+Sakura, by hkase
+    flickr.com/photos/hkase/5602985675
+lone Island, by vishwaant avk
+    flickr.com/photos/vishwaant/4486224184
+Bow Lake, by Endlisnis
+    flickr.com/photos/endlisnis/238169694
+Keukenhof, by Lin Mei
+    flickr.com/photos/leomei/78317457
+Lavender Fields, by François  Philipp
+    flickr.com/photos/frans16611/14506898312
+Fjord, by color line
+    flickr.com/photos/sunrise/35693910/
+Rice Terraces, by Hoang Giang Hai
+    flickr.com/photos/v-a-k/11777277553
+Misty willows, by USFWS Mountain-Prairie
+    flickr.com/photos/usfwsmtnprairie/20229742594
+Old Covered Bridge, by geopungo
+    flickr.com/photos/36319440@N05/8388687188
+Country Road, by Global Reactions
+    flickr.com/photos/lmlienau/58770771
+Winter Forest, by Aleksey Gnilenkov
+    flickr.com/photos/gnilenkov/8448559950
+Moher, by Tallis Keeton
+    flickr.com/photos/talliskeeton/4535155427
+Redwoods, by Michael Balint
+    flickr.com/photos/michaelbalint/8634008094
+Canola in bloom, by allispossible.org.uk
+    flickr.com/photos/wheatfields/2497000165
+Old Faithful Geyser 1, by James St. John
+    flickr.com/photos/jsjgeology/8274252439
+Monument Valley, by Roberto
+    flickr.com/photos/robsettantasei/2851774054
+Lofoten Islands, by Víctor Vélez
+    flickr.com/photos/victorvelez/4948151831
+Hay bales, by Michael Button
+    flickr.com/photos/michaeljohnbutton/14330058406
+
+
+LANDMARKS
+
+Sydney Opera House, by Robert Nyman
+    flickr.com/photos/robertnyman/189602516
+Sydney Harbour Bridge, by My Discovery
+    flickr.com/photos/discoverytourstv/16073571326
+Tower Eiffel, by Yukiko Matsuoka
+    flickr.com/photos/yukikomatsuoka/12138826453
+colosseum at dusk, by Anthony Majanlahti
+    flickr.com/photos/antmoose/36652919
+Taj Mahal at Dawn, by Dylan Walters
+    flickr.com/photos/dylwalters/438484538
+Big Ben, by Victor R. Ruiz
+    flickr.com/photos/rvr/21029524406
+Statue of Liberty, by Emily is skittles
+    flickr.com/photos/37413846@N03/4588100754
+Golden Gate bridge, by Joan Campderrós-i-Canas
+    flickr.com/photos/joanet/16075461243
+Stonehenge Rocks!, by LASZLO ILYES
+    flickr.com/photos/laszlo-photo/3425200141
+Machu Picchu, by johrling
+    flickr.com/photos/johanohrling/3746259451
+great wall, china, by Yosomono
+    flickr.com/photos/preetamrai/911158
+Pyramids at Giza, by Jay Bergesen
+    flickr.com/photos/jaybergesen/3335698859
+Petra, by jcookfisher
+    flickr.com/photos/jcookfisher/13669648195
+Torre de Pisa, by Alquiler de Coches
+    flickr.com/photos/reservasdecoches/9423820658
+Sagrada Família, by soupstance
+    flickr.com/photos/32742728@N00/8121152566
+Acropolis 6, by Abir Anwar
+    flickr.com/photos/abir82/3811143741
+Angkor Wat, by spotter_nl
+    flickr.com/photos/30733371@N00/1347401254
+Cristo Redentor, by Rodrigo Soldon
+    flickr.com/photos/soldon/3321109356
+Brandenburg Gate, Berlin, by Will Palmer
+    flickr.com/photos/willpalmer/378561822
+Burj Khalifa, by Colin Capelle
+    flickr.com/photos/51252776@N04/6896648194
+Tower Bridge, by Lawrie Cate
+    flickr.com/photos/lawriecate/2486926829
+Neuschwanstein Castle, by xlibber
+    flickr.com/photos/xlibber/8911098161
+St. Basil’s Cathedral, by Steve Jurvetson
+    flickr.com/photos/jurvetson/3765757665
+Hagia Sophia, by Turkey Vision
+    flickr.com/photos/turkeyvision/7165710681
+Mount Rushmore, 2012, by Nathan Hughes Hamilton
+    flickr.com/photos/nat507/7323270792
+Arc de triomphe, by Thomassin Mickaël
+    flickr.com/photos/mickou/1051651563
+Space Needle, by Sharon Mollerus
+    flickr.com/photos/clairity/348909199
+Chichen Itza III, by Shannon Hauser
+    flickr.com/photos/shauser/4244911475
+Easter Island Ahu Tongariki, by Nicolas de Camaret
+    flickr.com/photos/ndecam/5804374210
+Edinburgh castle, by Dan Taylor-Watt
+    flickr.com/photos/dantaylor/4609112097
+Mont Saint-Michel, by Maureen
+    flickr.com/photos/amerune/3929640706
+Trevi fountain - Rome, by Librarygroover
+    flickr.com/photos/librarygroover/8883524779
+Golden Pavilion, by M
+    flickr.com/photos/eskimojustice/505189545
+Empire State, by Joshua Kehn
+    flickr.com/photos/joshkehn/7421706314
+2007 0519 Windsor Castle 1, by Sharon
+    flickr.com/photos/deletia/526490994
+Capitol Building, by Dave Newman
+    flickr.com/photos/groovysoup/5489127561
+Louvre, by Kostas Limitsios
+    flickr.com/photos/kostas-limitsios/19476752591
+CN Tower, by Michael Gil
+    flickr.com/photos/msvg/4962987368
+
+
+FLOWERS
+
+Rose, by Katy
+    flickr.com/photos/the_pink_princess/288371533
+Tulips, by Marcel Grieder
+    flickr.com/photos/thegrid-ch/4945315538
+Sunflower, by Ben Christenson
+    flickr.com/photos/benchristenson/7859742340
+lavender, by Chelsea Nesvig
+    flickr.com/photos/ozmafan/4803057995/
+Daisy, by Alias 0591
+    flickr.com/photos/renemensen/8063844363
+Orchid, by Jitze Couperus
+    flickr.com/photos/jitze1942/6780769821
+Lotus, by 白士 李
+    flickr.com/photos/pslee999/15388431726
+Iris, by calligui
+    flickr.com/photos/81847300@N06/7897394252
+Poppy, by Tim Green
+    flickr.com/photos/atoach/8090996996
+Hibiscus, by Andreanna Moya Photography
+    flickr.com/photos/andreanna/2707216000
+Magnolia Spring, by Heath Cajandig
+    flickr.com/photos/96228372@N06/16379518154
+Camellia, by kkmarais
+    flickr.com/photos/29946195@N07/7990514812
+Pink Dahlia, by Smabs Sputzer
+    flickr.com/photos/10413717@N08/7748887478
+Pink Peony, by Ano Lobb
+    flickr.com/photos/27384147@N02/7173363093
+Hydrangea Lilac, by Mara 1
+    flickr.com/photos/flametree/21197872921
+Bluebell Flower, by Paul Tomlin
+    flickr.com/photos/paultomlin/3524629063
+Daffodil, by USFWS - Pacific Region
+    flickr.com/photos/usfwspacific/5695677907
+Lily, by Audrey
+    flickr.com/photos/audreyjm529/3773283391
+Protea 1, by Tony Hisgett
+    flickr.com/photos/hisgett/8522476254/
+Waratah, by Tony Hisgett
+    flickr.com/photos/hisgett/222279633
+Banksia, by William
+    flickr.com/photos/wikiwill/16733710943
+Grevillea 'Majestic', by Tatters ❀
+    flickr.com/photos/tgerus/4804054479
+Wattle, by Richard Jones
+    flickr.com/photos/richard_jones/2197081528
+Frangipani, by Kyknoord
+    flickr.com/photos/kyknoord/110375665
+Bird of Paradise Flower, by Krishna
+    flickr.com/photos/nexus2006/5993078941
+Foxglove, by Robert Lyle Bolton
+    flickr.com/photos/robertlylebolton/16885005213
+Anemone, by Smabs Sputzer
+    flickr.com/photos/10413717@N08/16687908090
+Passion Flower with Bee, by Michael Nukular
+    flickr.com/photos/michaelnukular/15177616101
+crocus close, by liz west
+    flickr.com/photos/calliope/8090482
+Fuchsia, by prilfish
+    flickr.com/photos/silkebaron/15261946755/
+Snowdrops, by Anders Sandberg
+    flickr.com/photos/arenamontanus/2253813702
+Cornflower, by foshie
+    flickr.com/photos/foshie/5849669951
+Agapanthus, by Andrea DG
+    flickr.com/photos/andiedg/2716021323
+Thistle & Bee, by Eric
+    flickr.com/photos/deadling/910668148
+Clematis, by Bonnie Council
+    flickr.com/photos/88374602@N06/18877595339
+Gerbera Flower, by mikequozl
+    flickr.com/photos/mikequozl/8737319234
+Callistemon -1, by zeevveez
+    flickr.com/photos/zeevveez/17341030642
+Geranium 1, by Thea Westra
+    flickr.com/photos/forwardsteps/4021710660
+French Marigold, by Swaminathan
+    flickr.com/photos/araswami/2717412258
+Kangaroo paw, by Matthias Liffers
+    flickr.com/photos/mpfl/4936575567
+
+
+CLASSIC CARS
 
 Holden FJ Special, by Jeremy
     flickr.com/photos/126433814@N04/17286427662
