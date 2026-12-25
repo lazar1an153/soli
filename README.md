@@ -8,6 +8,8 @@ graphics.
 
 ![Soli](docs/screenshot.png)
 
+Fancy a dice game? See [kniffel/](kniffel/README.md): German Kniffel against the computer.
+
 Prefer memory games? See [memory/](memory/README.md): ten of them, for the Mac.
 
 Looking for mahjong solitaire on the Mac? See [mahjong/](mahjong/README.md).
