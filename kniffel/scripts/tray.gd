@@ -84,7 +84,7 @@ var values: Array = [1, 2, 3, 4, 5]
 var held: Array = [false, false, false, false, false]
 var busy := false
 var quick := false                     # no animation, for tests
-var speed := 1.0                       # below 1 the hand is quicker; the dice always fall at their own pace
+var hurry := 0                         # 0 is a good shake of the cup, 1 a short one, 2 throws by hand
 var area := Rect2(0, 0, 760, 800)      # the part of the window the tray should fill
 
 var _dice: Array = []
@@ -98,7 +98,7 @@ var _epoch := 0                        # goes up when everything is reset; older
 var _tweens: Array = []
 var _rng := RandomNumberGenerator.new()
 var _last_knock := 0
-var _shaking := false
+var _hurried := false
 
 
 func _ready() -> void:
@@ -448,8 +448,8 @@ func reset() -> void:
 	for t in _tweens:
 		t.kill()
 	_tweens.clear()
+	_set_tempo(1.0)
 	busy = false
-	_shaking = false
 	_cup.transform = Transform3D(Basis(), CUP_HOME)
 	unmark()
 	for i in 5:
@@ -552,38 +552,23 @@ func throw():
 		await get_tree().process_frame
 		busy = false
 		return
-	# Into the cup.
-	var stand := Vector3(3.3, .9, -4.6)
-	_move_cup(stand, Vector3.ZERO, .22)
-	for n in going.size():
-		var i: int = going[n]
-		var t := _glide(i, Transform3D(_any_turn(), stand + Vector3(0, 2.6, 0)), (.24 + n * .05) * speed, 3.2)
-		t.tween_callback(func():
-			_dice[i].visible = false
-			knocked.emit("tap", .6))
-	await _wait(.5 * speed + .03)
-	if mine != _epoch: return
-	# Shake.
-	var over := Vector3(2.7, 3.0, -2.3)
-	_move_cup(over, Vector3(.25, 0, .35), .18)
-	await _wait(.18 * speed)
-	if mine != _epoch: return
-	knocked.emit("rattle", 1.0)
-	_shaking = true
-	var shakes := 6 if speed > .7 else 3
-	for k in shakes:
-		var side := 1.0 if k % 2 else -1.0
-		_move_cup(over + Vector3(side * .45, .35 * absf(side) * (k % 3 - 1), -side * .25), Vector3(.25 - side * .22, 0, .35 + side * .3), .095)
-		await _wait(.095)
-		if mine != _epoch: return
-	_shaking = false
-	# Tip it towards the front left.
+	var rush := hurry                  # it can be changed while the dice are in the air
+	_set_tempo([1.0, 1.7, 2.4][rush])
 	var pour := Vector3(3.0, 2.5, -2.2)
 	var tilt := Basis(Vector3(.62, 0, .78).normalized(), deg_to_rad(112))
-	_cup_to(Transform3D(tilt, pour), .17)
-	await _wait(.1)
-	if mine != _epoch: return
 	var out := (tilt * Vector3.UP).normalized()
+	if rush < 2:
+		await _shake_cup(going, rush > 0)
+		if mine != _epoch: return
+		# Tip it towards the front left.
+		_cup_to(Transform3D(tilt, pour), .17)
+		await _wait(.1)
+	else:
+		for i in going:
+			var ring := Vector3.RIGHT.rotated(Vector3.UP, TAU * i / 5) * .95
+			_glide(i, Transform3D(_any_turn(), pour + out * 1.2 + ring), .2, 1.0)
+		await _wait(.2)
+	if mine != _epoch: return
 	for n in going.size():
 		var d: RigidBody3D = _dice[going[n]]
 		var side := Vector3(out.z, 0, -out.x).normalized() * (n % 3 - 1) * .55
@@ -598,14 +583,54 @@ func throw():
 		if mine != _epoch: return
 	await _wait(.12)
 	if mine != _epoch: return
-	_cup_to(Transform3D(Basis(), CUP_HOME), .4)
+	if rush < 2:
+		_cup_to(Transform3D(Basis(), CUP_HOME), .4)
 	await _settle(going)
 	if mine != _epoch: return
 	for i in going:
 		values[i] = top(_dice[i].basis)
 		_spots[i] = _dice[i].transform
 		_rest(i, _spots[i])
+	_set_tempo(1.0)
 	busy = false
+
+
+## Gathers the dice in the cup and shakes it.
+func _shake_cup(going: Array, short: bool):
+	var mine := _epoch
+	var brisk := .55 if short else 1.0
+	var stand := Vector3(3.3, .9, -4.6)
+	_move_cup(stand, Vector3.ZERO, .22 * brisk)
+	for n in going.size():
+		var i: int = going[n]
+		var t := _glide(i, Transform3D(_any_turn(), stand + Vector3(0, 2.6, 0)), (.24 + n * .05) * brisk, 3.2)
+		t.tween_callback(func():
+			_dice[i].visible = false
+			knocked.emit("tap", .6))
+	await _wait(.5 * brisk + .03)
+	if mine != _epoch: return
+	# Shake.
+	var over := Vector3(2.7, 3.0, -2.3)
+	_move_cup(over, Vector3(.25, 0, .35), .18 * brisk)
+	await _wait(.18 * brisk)
+	if mine != _epoch: return
+	knocked.emit("rattle", 1.0)
+	var shakes := 3 if short else 6
+	for k in shakes:
+		var side := 1.0 if k % 2 else -1.0
+		_move_cup(over + Vector3(side * .45, .35 * absf(side) * (k % 3 - 1), -side * .25), Vector3(.25 - side * .22, 0, .35 + side * .3), .095)
+		await _wait(.095)
+		if mine != _epoch: return
+
+
+## Runs the table faster during a hurried throw. The physics takes more steps of the
+## same length, so the dice fall just as they would at the usual pace.
+func _set_tempo(k: float) -> void:
+	if k == 1.0 and not _hurried:
+		return
+	_hurried = k != 1.0
+	Engine.time_scale = k
+	Engine.physics_ticks_per_second = roundi(120 * k)
 
 
 ## Waits until the dice lie still and flat, giving any that lean a push.
@@ -650,7 +675,7 @@ func _wait(seconds: float):
 
 
 func _move_cup(at: Vector3, turn: Vector3, seconds: float) -> void:
-	_cup_to(Transform3D(Basis.from_euler(turn), at), seconds * speed)
+	_cup_to(Transform3D(Basis.from_euler(turn), at), seconds)
 
 
 func _cup_to(to: Transform3D, seconds: float) -> void:

@@ -45,14 +45,17 @@ second click to cross it out. **Tip** shows the best move, but then the game
 doesn't count for a record. Keys: Space throws, 1 to 6 keep the dice showing that
 number, T gives a tip.
 
+Options has two quicker throws: a short shake, or by hand without the cup.
+
 The dice are thrown with real physics. Each starts at an evenly random angle, so
 every number is equally likely, for you and for the computer.
 
 ## The computer
 
 It uses a table of the points a perfect player can still expect from every possible
-sheet (`tools/build_table.c`). **Hard** follows it and averages about 298 points;
-**Medium** and **Easy** misjudge the odds and average about 250 and 200. It plays
+sheet (`tools/build_table.c`). **Hard** follows it and averages about 295 points;
+**Medium** and **Easy** misjudge the odds and average about 250 and 200. No level throws
+away a finished Full House, Große Straße or 5 Gleiche while its box is free. It plays
 for the most points and doesn't look at your score.
 
 ## Build and test

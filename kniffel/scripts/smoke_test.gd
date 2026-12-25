@@ -144,6 +144,8 @@ func _run():
 		await _edges()
 	if part in ["", "dice"]:
 		await _throws(120)
+		for hurry in [1, 2]:
+			await _hurried(hurry)
 	if part in ["", "pictures"]:
 		await _pictures()
 	print("smoke test: %d failed" % fails)
@@ -293,6 +295,30 @@ func _throws(count: int):
 	print("%d throws: numbers %s, chi squared %.1f, %.1f s on average, longest %.1f s" % [count, seen, chi, sum / count, longest])
 	check(bad == 0, "every die lands flat in the tray")
 	check(chi < 25.7, "no number comes up too often")          # one chance in 10,000 of failing by luck
+
+
+## Quicker throws must end just as well, and leave the clock as it was.
+func _hurried(hurry: int):
+	var tray: Node3D = main.tray
+	tray.hurry = hurry
+	tray.reset()
+	var bad := 0
+	var start := Time.get_ticks_msec()
+	for n in 15:
+		tray.clear_holds()
+		tray.held[n % 5] = n % 3 == 0
+		tray.throw()
+		await until(func(): return not tray.busy)
+		for i in 5:
+			if not tray.held[i] and not tray._flat(i):
+				bad += 1
+	print("throw speed %d takes %.1f s on average" % [hurry, (Time.get_ticks_msec() - start) / 15000.0])
+	check(bad == 0 and Engine.time_scale == 1.0 and Engine.physics_ticks_per_second == 120, "quick throws land flat, speed %d" % hurry)
+	tray.throw()
+	await rest(.1)
+	tray.reset()
+	check(Engine.time_scale == 1.0, "a dropped quick throw leaves the clock alone")
+	tray.hurry = 0
 
 
 ## Pictures of everything.

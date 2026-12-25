@@ -8,8 +8,8 @@ const Column = preload("res://scripts/column.gd")
 const LEVELS := ["Easy", "Medium", "Hard"]
 const ABOUT := ["Misjudges the odds a lot, and averages about 200 points by the usual rules.",
 	"Makes some mistakes, and averages about 250 points by the usual rules.",
-	"Plays the odds almost perfectly, and averages about 298 points by the usual rules."]
-const SLIPS := [14.0, 6.5, 0.0]        # how far off a judgement can be, in points
+	"Plays the odds almost perfectly, and averages about 295 points by the usual rules."]
+const SLIPS := [16.0, 7.5, 0.0]        # how far off a judgement can be, in points
 const TABLE := 2 * 64 * 32768 * 2
 
 var rng := RandomNumberGenerator.new()
@@ -149,14 +149,48 @@ static func _by_size(n: int) -> PackedInt32Array:
 	return _sizes[n]
 
 
+## A finished Kniffel, Große Straße or Full House with a free box to put it in, or -1.
+## No level throws one of these away.
+func made(col: Column, dice: Array) -> int:
+	if col.joker(dice):
+		return choose_free(col, dice)
+	for cat in [Rules.FIVE, Rules.LARGE, Rules.HOUSE]:
+		if col.is_free(cat) and col.worth(cat, dice) > 0:
+			return cat
+	if col.is_free(Rules.SMALL) and Rules.points(Rules.LARGE, dice):
+		return Rules.SMALL
+	return -1
+
+
+## Dice even a careless player holds on to: three or more alike, or four in a row.
+func _obvious(col: Column, dice: Array) -> Array:
+	if col.is_free(Rules.SMALL) and Rules.points(Rules.SMALL, dice):
+		if not col.is_free(Rules.LARGE):
+			return dice
+		for from in [3, 2, 1]:
+			var run := range(from, from + 4)
+			if run.all(func(n): return dice.has(n)):
+				return run
+	var c := Rules.counts(dice)
+	for n in 6:
+		if c[n] >= 3 and [n, Rules.THREE, Rules.FOUR, Rules.FIVE].any(func(cat): return col.is_free(cat)):
+			return dice.filter(func(d): return d == n + 1)
+	return []
+
+
 ## Which dice to hold before the next throw. Holding all five means: stop and write.
 func choose_keep(col: Column, dice: Array, throws: int, level := 2) -> Array:
+	if made(col, dice) >= 0:
+		return dice.duplicate()
 	var e := keep_values(col, throws)
 	var here: int = _index[_code(Rules.counts(dice))]
 	e[here] = box_values(col, dice).values().max()      # stopping now
+	var must := Rules.counts(_obvious(col, dice)) if level < 2 else [0, 0, 0, 0, 0, 0]
 	var best := -INF
 	var pick := here
 	for k in _keeps[_rolls.find(here)]:
+		if range(6).any(func(f): return _sets[k][f] < must[f]):
+			continue
 		var v := e[k] + rng.randfn(0, SLIPS[level] * .35)
 		if k == here:
 			v += .001
@@ -167,6 +201,16 @@ func choose_keep(col: Column, dice: Array, throws: int, level := 2) -> Array:
 
 
 func choose_box(col: Column, dice: Array, level := 2) -> int:
+	var sure := made(col, dice)
+	if sure >= 0:
+		return sure
+	if col.is_free(Rules.SMALL) and Rules.points(Rules.SMALL, dice):
+		return Rules.SMALL
+	return choose_free(col, dice, level)
+
+
+## The free box that leaves the most points to expect.
+func choose_free(col: Column, dice: Array, level := 2) -> int:
 	var values := box_values(col, dice)
 	var best := -INF
 	var pick := -1

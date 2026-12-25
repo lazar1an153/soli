@@ -28,6 +28,7 @@ var over := true
 var helped := false                # a tip was used, so the game doesn't count for records
 var starter := 0                   # who began the last game; the other begins the next
 
+var pace := 1.0                    # below 1 the computer thinks more briefly
 var _run := 0                      # goes up with every new game; the computer's old moves then stop
 var _root := Control.new()
 var _bar: HBoxContainer
@@ -200,7 +201,7 @@ func _on_knock(kind: String, loud: float) -> void:
 
 
 func rest(seconds: float):
-	await get_tree().create_timer(maxf(seconds * tray.speed, .001) if not tray.quick else .001).timeout
+	await get_tree().create_timer(maxf(seconds * pace, .001) if not tray.quick else .001).timeout
 
 
 # --- Playing ----------------------------------------------------------------------
@@ -240,7 +241,8 @@ func new_game() -> void:
 	over = false
 	helped = false
 	tray.reset()
-	tray.speed = .55 if records.setting("fast", false) else 1.0
+	pace = .55 if records.setting("fast", false) else 1.0
+	tray.hurry = records.setting("throw", 0)
 	_set_table()
 	starter = (starter + 1) % players.size() if records.record("started") else 0
 	records._cfg.set_value("records", "started", 1)
@@ -659,9 +661,12 @@ func show_options() -> void:
 		sheet.english = i == 1
 		sheet.queue_redraw())
 	add.call(left, "Sounds", ["Off", "On"], int(records.setting("sound", true)), toggle.call("sound"))
-	add.call(right, "Speed", ["Normal", "Fast"], int(records.setting("fast", false)), func(i):
+	add.call(right, "Throwing the dice", ["Full shake", "Quick", "Very quick"], records.setting("throw", 0), func(i):
+		records.set_setting("throw", i)
+		tray.hurry = i)
+	add.call(right, "The computer's pace", ["Normal", "Fast"], int(records.setting("fast", false)), func(i):
 		records.set_setting("fast", i == 1)
-		tray.speed = .55 if i else 1.0)
+		pace = .55 if i else 1.0)
 	right.append(UI.label("House rules", 17, UI.SOFT))
 	right.append(UI.row([UI.button("Change how boxes score", func(): show_house_rules(show_options))]))
 	for side in [left, right]:

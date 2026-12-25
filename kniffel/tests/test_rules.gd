@@ -114,6 +114,19 @@ func odds() -> void:
 	check(s.choose_keep(c, [6, 6, 6, 6, 2], 2) == [6, 6, 6, 6], "it holds four sixes")
 	check(s.choose_keep(c, [2, 3, 4, 5, 6], 2) == [2, 3, 4, 5, 6], "it stops on a straight")
 	check(s.choose_box(c, [2, 3, 4, 5, 6]) == Rules.LARGE, "and writes it down")
+	for level in 3:
+		for k in 60:
+			for t in [[Rules.LARGE, [1, 2, 3, 4, 5]], [Rules.HOUSE, [2, 2, 2, 1, 1]], [Rules.FIVE, [1, 1, 1, 1, 1]]]:
+				var free := Column.new()
+				for cat in Rules.COUNT:
+					if cat != t[0] and rng.randf() < k / 60.0:
+						free.boxes[cat] = 0
+				if s.choose_keep(free, t[1], 2, level).size() < 5 or s.choose_box(free, t[1], level) != t[0]:
+					check(false, "%s takes a finished %s" % [Solver.LEVELS[level], Rules.GERMAN[t[0]]])
+			var small := s.choose_keep(c, [1, 2, 3, 4, 6], 2, level)
+			check(level == 2 or [1, 2, 3, 4].all(func(n): return small.has(n)), "it doesn't break up four in a row")
+			check(level == 2 or s.choose_keep(c, [5, 5, 5, 1, 2], 2, level).count(5) == 3, "it doesn't break up three alike")
+			check(s.choose_box(c, [1, 2, 3, 4, 6], level) == Rules.SMALL, "it takes a small straight")
 
 
 ## Plays whole games at each level. Pass --games=200 for a closer look.
