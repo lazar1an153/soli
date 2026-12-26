@@ -110,7 +110,7 @@ func play_rounds(right: bool, until := 999) -> void:
 			click_on(want)
 		else:
 			for c in want.get_parent().get_children():
-				if c is BaseButton and c != want and not c.is_queued_for_deletion() and not c.disabled and c.get("badge") in ["", null] and c.get("cover") in [1.0, null]:
+				if c is BaseButton and c != want and not c.is_queued_for_deletion() and not c.disabled and c.get("badge") in ["", null] and (main.config.mode != "hide" or not c.up) and (main.config.mode != "gone" or main.game.choices.has(c)):
 					click_on(c)
 					break
 
@@ -122,7 +122,7 @@ func _run() -> void:
 	await frames(5)
 	await shot("01_home")
 	var img := get_viewport().get_texture().get_image()
-	check(img.get_pixel(img.get_width() / 2, 3).b > img.get_pixel(img.get_width() / 2, 3).r, "the table is drawn")
+	check(img.get_pixel(img.get_width() / 2, 3).g > img.get_pixel(img.get_width() / 2, 3).r, "the table is drawn")
 	click_on(main.home.tiles[0])
 	await frames(2)
 	check(main.covered(), "a tile opens its game")
@@ -223,7 +223,7 @@ func _edges() -> void:
 
 	# Two players.
 	var held: Dictionary = main.records.best("pairs", 0)
-	main.play("pairs", "food", 0, 2)
+	main.play("pairs", "flowers", 0, 2)
 	await play_cards()
 	await result()
 	check(main.covered() and main.records.best("pairs", 0) == held, "two players finish, with no record")
@@ -231,7 +231,7 @@ func _edges() -> void:
 
 ## Pictures of everything in the middle of a game.
 func _pictures() -> void:
-	for s in [["pairs", "places", 1, 4], ["homes", "", 1, 3], ["cars", "", 1, 4], ["threes", "food", 1, 3], ["wander", "animals", 2, 4], ["pairs", "cars", 3, 5]]:
+	for s in [["pairs", "places", 1, 4], ["homes", "", 1, 3], ["cars", "", 1, 4], ["threes", "flowers", 1, 3], ["wander", "animals", 2, 4], ["pairs", "cars", 3, 5]]:
 		main.speed = .03
 		main.play(s[0], s[1], s[2])
 		await play_cards(s[3])
@@ -241,20 +241,20 @@ func _pictures() -> void:
 			main.game.nodes[i].turn(true, 0)
 		await rest(1.2)
 		await shot("10_%s_%s" % [s[0], s[1]])
-	for s in [["hide", 2], ["gone", 2], ["arrival", 2], ["trip", 1], ["follow", 2]]:
+	for s in [["hide", 2, "landmarks"], ["gone", 2, "animals"], ["gone", 1, "cars"], ["arrival", 2, "flowers"], ["trip", 1, "places"], ["follow", 2, "animals"]]:
 		main.speed = .03
-		main.play(s[0], "animals", s[1])
+		main.play(s[0], s[2], s[1])
 		await play_rounds(true, 2)
 		main.speed = 1.0
 		while main.game.answer == null or main.game.answer is String:
 			await frames(1)
 			if main.game.answer is String:
 				await rest(.4)
-				await shot("20_%s_look" % s[0])
+				await shot("20_%s%d_look" % [s[0], s[1]])
 				click_on(main.game._button)
 				await frames(2)
 		await rest(1.0)
-		await shot("20_%s_ask" % s[0])
+		await shot("20_%s%d_ask" % [s[0], s[1]])
 	main.records.clear()
 	main.speed = .03
 	main.play("homes", "", 0)

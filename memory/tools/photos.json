@@ -1,0 +1,2000 @@
+[
+ {
+  "set": "animals",
+  "key": "lion",
+  "name": "Lion",
+  "id": "d686a08f0473b54b",
+  "page": "https://www.flickr.com/photos/ajmexico/4368739555",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "ajmexico",
+  "title": "Lion",
+  "box": [
+   0.28,
+   0.238,
+   0.906,
+   0.937
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "tiger",
+  "name": "Tiger",
+  "id": "1be8e71204f93ae5",
+  "page": "https://www.flickr.com/photos/kubina/7601553",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Jeff Kubina",
+  "title": "Tiger",
+  "box": [
+   0.173,
+   0.131,
+   0.763,
+   0.885
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "leopard",
+  "name": "Leopard",
+  "id": "061b02dfb8b9b46a",
+  "page": "https://www.flickr.com/photos/wwarby/16209154424",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "William Warby",
+  "title": "Amur Leopard",
+  "box": [
+   0.087,
+   0.245,
+   0.904,
+   0.855
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "snow_leopard",
+  "name": "Snow leopard",
+  "id": "5a6946d808444821",
+  "page": "https://www.flickr.com/photos/ymmv/2729103816",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Richard Turner",
+  "title": "Snow Leopard",
+  "box": [
+   0.086,
+   0.225,
+   0.686,
+   0.887
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "cheetah",
+  "name": "Cheetah",
+  "id": "28503aaf83123819",
+  "page": "https://www.flickr.com/photos/felinest/4394870935",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Felinest",
+  "title": "Cheetah",
+  "box": [
+   0.116,
+   0.147,
+   0.729,
+   0.91
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "elephant",
+  "name": "Elephant",
+  "id": "1be1f01218a7ab1f",
+  "page": "https://www.flickr.com/photos/mister-e/7012141791",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Chris Eason",
+  "title": "Elephant",
+  "box": [
+   0.099,
+   0.118,
+   0.775,
+   0.938
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "giraffe",
+  "name": "Giraffe",
+  "id": "901f3e41e6b4ac02",
+  "page": "https://www.flickr.com/photos/dkeats/4193405362",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Derek Keats",
+  "title": "Giraffe",
+  "box": [
+   0.237,
+   0.078,
+   0.638,
+   1.0
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "zebra",
+  "name": "Zebra",
+  "id": "048026c82a51e760",
+  "page": "https://www.flickr.com/photos/martie1swart/19301354610",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Martie Swart",
+  "title": "Zebra",
+  "box": [
+   0.461,
+   0.264,
+   0.916,
+   0.937
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "rhino",
+  "name": "Rhinoceros",
+  "id": "0a5830b82c0020fe",
+  "page": "https://www.flickr.com/photos/mister-e/2335496663",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Chris Eason",
+  "title": "Rhino",
+  "box": [
+   0.043,
+   0.273,
+   0.851,
+   0.895
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "hippo",
+  "name": "Hippopotamus",
+  "id": "483a5ad6f14e9872",
+  "page": "https://www.flickr.com/photos/7326810@N08/2098133107",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Jean",
+  "title": "Hippopotamus",
+  "box": [
+   0.05,
+   0.119,
+   0.919,
+   0.714
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "fox",
+  "name": "Red fox",
+  "id": "5a9e27aaab884347",
+  "page": "https://www.flickr.com/photos/morville/14177007312/",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Peter Morville",
+  "title": "Backyard Fox",
+  "box": [
+   0.175,
+   0.141,
+   0.922,
+   0.779
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "wolf",
+  "name": "Wolf",
+  "id": "98fc38fcafe57e1f",
+  "page": "https://www.flickr.com/photos/53357045@N02/4973646708",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Angell Williams",
+  "title": "Walking wolf"
+ },
+ {
+  "set": "animals",
+  "key": "brown_bear",
+  "name": "Brown bear",
+  "id": "da04333faa4842b8",
+  "page": "https://www.flickr.com/photos/cletch/7984168488/",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Pat (Cletch) Williams",
+  "title": "Montana Grizzly Encounter",
+  "box": [
+   0.069,
+   0.142,
+   0.691,
+   0.903
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "polar_bear",
+  "name": "Polar bear",
+  "id": "d2651fdad4dca267",
+  "page": "https://www.flickr.com/photos/scragz/131264654",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Jason Scragz",
+  "title": "Polar bear",
+  "box": [
+   0.065,
+   0.246,
+   0.712,
+   0.873
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "deer",
+  "name": "Red deer",
+  "id": "31912a617881c532",
+  "page": "https://www.flickr.com/photos/epcprince/4082218517",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "epcp",
+  "title": "Stag",
+  "box": [
+   0.092,
+   0.236,
+   0.665,
+   0.922
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "kangaroo",
+  "name": "Kangaroo",
+  "id": "36f67212069794c6",
+  "page": "https://www.flickr.com/photos/brenda-starr/4617113683",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Brenda Clarke",
+  "title": "Kangaroo",
+  "box": [
+   0.116,
+   0.15,
+   0.792,
+   0.819
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "koala",
+  "name": "Koala",
+  "id": "6624b4fa77b46815",
+  "page": "https://www.flickr.com/photos/albertoalerigi/19232811562",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Alberto ....",
+  "title": "Koala",
+  "box": [
+   0.282,
+   0.126,
+   0.858,
+   0.874
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "echidna",
+  "name": "Echidna",
+  "id": "9b256ea54345040b",
+  "page": "https://www.flickr.com/photos/frankzed/10152155115",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Frankzed",
+  "title": "curious Echidna"
+ },
+ {
+  "set": "animals",
+  "key": "wombat",
+  "name": "Wombat",
+  "id": "775bc55acd6e8fb6",
+  "page": "https://www.flickr.com/photos/yvonne81/3592664626",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Yvonne",
+  "title": "Wombat"
+ },
+ {
+  "set": "animals",
+  "key": "emu",
+  "name": "Emu",
+  "id": "6c94e495cedde3a8",
+  "page": "https://www.flickr.com/photos/blathlean/5479568573",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "blathlean",
+  "title": "Emu"
+ },
+ {
+  "set": "animals",
+  "key": "camel",
+  "name": "Camel",
+  "id": "b4b85e8e8c72cd1f",
+  "page": "https://www.flickr.com/photos/flora1/2555423",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "FLORA1",
+  "title": "camel",
+  "box": [
+   0.18,
+   0.312,
+   0.968,
+   0.742
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "gorilla",
+  "name": "Gorilla",
+  "id": "46e92b7f17b57336",
+  "page": "https://www.flickr.com/photos/luke67/19262473640",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Michael Lucas",
+  "title": "Gorilla"
+ },
+ {
+  "set": "animals",
+  "key": "orangutan",
+  "name": "Orangutan",
+  "id": "0a551a275e9c2d05",
+  "page": "https://www.flickr.com/photos/phalinn/2917165493",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Phalinn Ooi",
+  "title": "Orang Utan"
+ },
+ {
+  "set": "animals",
+  "key": "monkey",
+  "name": "Snow monkey",
+  "id": "4e5de1d32c42d098",
+  "page": "https://www.flickr.com/photos/igcameron/15288783273",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Iain Cameron",
+  "title": "Snow Monkey (2)",
+  "box": [
+   0.166,
+   0.031,
+   0.634,
+   0.972
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "otter",
+  "name": "Otter",
+  "id": "655c1bf161e9c78e",
+  "page": "https://www.flickr.com/photos/40765798@N00/429188518",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "sabianmaggy",
+  "title": "River Otter",
+  "box": [
+   0.292,
+   0.086,
+   0.688,
+   0.908
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "hedgehog",
+  "name": "Hedgehog",
+  "id": "be7550138ad56689",
+  "page": "https://www.flickr.com/photos/tomitapio/4105705898",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Tomi Tapio K",
+  "title": "Hedgehog on street",
+  "box": [
+   0.056,
+   0.331,
+   0.864,
+   0.911
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "frog",
+  "name": "Frog",
+  "id": "7a9f989957958787",
+  "page": "https://www.flickr.com/photos/25949441@N02/14323519932",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Andrew E. Russell",
+  "title": "Green Frog",
+  "box": [
+   0.043,
+   0.262,
+   0.746,
+   0.831
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "sea_turtle",
+  "name": "Sea turtle",
+  "id": "5925f6ae938f97ec",
+  "page": "https://www.flickr.com/photos/36302473@N03/9471019062",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Ching",
+  "title": "Sea turtle",
+  "box": [
+   0.133,
+   0.276,
+   0.794,
+   0.871
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "seal",
+  "name": "Seal",
+  "id": "48350bbc1e525438",
+  "page": "https://www.flickr.com/photos/carolineccb/5316151033/",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "carolineCCB",
+  "title": "Seal m",
+  "box": [
+   0.149,
+   0.157,
+   0.932,
+   0.726
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "dolphin",
+  "name": "Dolphin",
+  "id": "e98d26a249f34ad0",
+  "page": "https://www.flickr.com/photos/blachswan/16047433605",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Ed Dunens",
+  "title": "Dolphin",
+  "box": [
+   0.291,
+   0.148,
+   0.824,
+   0.597
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "whale",
+  "name": "Humpback whale",
+  "id": "1d115b61e1c8319f",
+  "page": "https://www.flickr.com/photos/38504374@N02/3591063943",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "flickker photos",
+  "title": "Humpback whale",
+  "box": [
+   0.022,
+   0.148,
+   0.85,
+   0.835
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "orca",
+  "name": "Orca",
+  "id": "5c30596d4f81e189",
+  "page": "https://www.flickr.com/photos/lakpura/15354959769",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Amila Tennakoon",
+  "title": "Killer Whale",
+  "box": [
+   0.056,
+   0.117,
+   0.885,
+   0.787
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "penguin",
+  "name": "King penguin",
+  "id": "0110c8cf65ffafbb",
+  "page": "https://www.flickr.com/photos/dfaulder/4312408025",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "dfaulder",
+  "title": "King Penguin",
+  "box": [
+   0.272,
+   0.319,
+   0.925,
+   0.997
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "owl",
+  "name": "Barn owl",
+  "id": "a133bee5a2da3872",
+  "page": "https://www.flickr.com/photos/27360534@N06/6729595459",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Mark Chambers",
+  "title": "Barn Owl",
+  "box": [
+   0.061,
+   0.079,
+   0.755,
+   0.703
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "eagle",
+  "name": "Bald eagle",
+  "id": "1628f75c2f5d134b",
+  "page": "https://www.flickr.com/photos/tmtt/14623741310",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Tim Taylor",
+  "title": "Bald Eagle",
+  "box": [
+   0.206,
+   0.124,
+   0.775,
+   0.912
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "kingfisher",
+  "name": "Kingfisher",
+  "id": "87fd82dc0b6b1504",
+  "page": "https://www.flickr.com/photos/conifer/15777719129",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "coniferconifer",
+  "title": "Kingfisher"
+ },
+ {
+  "set": "animals",
+  "key": "kookaburra",
+  "name": "Kookaburra",
+  "id": "2dab16345838322c",
+  "page": "https://www.flickr.com/photos/vijay_chennupati/4825659147/",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "vijay chennupati",
+  "title": "Laughing Kookaburra"
+ },
+ {
+  "set": "animals",
+  "key": "pelican",
+  "name": "Pelican",
+  "id": "75a06a89856e89f3",
+  "page": "https://www.flickr.com/photos/wwarby/19012048034",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "William Warby",
+  "title": "Pelican"
+ },
+ {
+  "set": "animals",
+  "key": "swan",
+  "name": "Swan",
+  "id": "9b0e09b1dd7688f2",
+  "page": "https://www.flickr.com/photos/happymillerman/21806077542",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "happymillerman",
+  "title": "Swan",
+  "box": [
+   0.186,
+   0.086,
+   0.724,
+   0.773
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "flamingo",
+  "name": "Flamingo",
+  "id": "383384702746b55d",
+  "page": "https://www.flickr.com/photos/28795465@N03/4789492757",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "DRAMOS19",
+  "title": "Flamingo"
+ },
+ {
+  "set": "animals",
+  "key": "peacock",
+  "name": "Peacock",
+  "id": "39e3cf1fa1e6b9b4",
+  "page": "https://www.flickr.com/photos/littlemisspurps/14112713538",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Becks",
+  "title": "Peacock"
+ },
+ {
+  "set": "animals",
+  "key": "macaw",
+  "name": "Scarlet macaw",
+  "id": "4472d36c84adf997",
+  "page": "https://www.flickr.com/photos/30565636@N05/5904362777",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "carol patterson",
+  "title": "Rainforest Scarlet Macaw",
+  "box": [
+   0.226,
+   0.058,
+   0.706,
+   0.999
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "lorikeet",
+  "name": "Rainbow lorikeet",
+  "id": "58cfc8fbe4110369",
+  "page": "https://www.flickr.com/photos/reemul/5776740653",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Iain A Wanless",
+  "title": "Lorikeet",
+  "box": [
+   0.466,
+   0.018,
+   0.984,
+   0.999
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "butterfly",
+  "name": "Monarch butterfly",
+  "id": "1a4da6da63a3371c",
+  "page": "https://www.flickr.com/photos/studiobeerhorst/7773726888",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Rick&Brenda Beerhorst",
+  "title": "Monarch",
+  "box": [
+   0.216,
+   0.092,
+   0.839,
+   0.898
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "dragonfly",
+  "name": "Dragonfly",
+  "id": "1167d3523ff18b0f",
+  "page": "https://www.flickr.com/photos/centenico/6121723230",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Nicola Centenaro",
+  "title": "Dragonfly",
+  "box": [
+   0.044,
+   0.355,
+   0.937,
+   0.847
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "bee",
+  "name": "Honey bee",
+  "id": "6b5640520bf92080",
+  "page": "https://www.flickr.com/photos/macahanc6r/5587430715",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Eje Gustafsson",
+  "title": "Bee closeup",
+  "box": [
+   0.349,
+   0.066,
+   0.933,
+   0.8
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "crab",
+  "name": "Crab",
+  "id": "4cdab33072d48023",
+  "page": "https://www.flickr.com/photos/wwarby/4859127169",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "William Warby",
+  "title": "Crab",
+  "box": [
+   0.271,
+   0.318,
+   0.889,
+   0.902
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "crocodile",
+  "name": "Crocodile",
+  "id": "749c4373dca0cdb7",
+  "page": "https://www.flickr.com/photos/jlascar/4613007541",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Jorge Láscar",
+  "title": "Crocodile",
+  "box": [
+   0.209,
+   0.384,
+   0.873,
+   0.753
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "cow",
+  "name": "Friesian cow",
+  "id": "7d29280f0df9111f",
+  "page": "https://www.flickr.com/photos/mwf2005/7822271850",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "muffinn",
+  "title": "Friesian cow",
+  "box": [
+   0.187,
+   0.321,
+   0.874,
+   0.923
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "horse",
+  "name": "Horse",
+  "id": "fd29254d78099e0f",
+  "page": "https://www.flickr.com/photos/91807507@N03/16479610385",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "GPS 56",
+  "title": "Horse",
+  "box": [
+   0.299,
+   0.093,
+   0.799,
+   0.889
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "goat",
+  "name": "Goat",
+  "id": "38e7ee956c01203d",
+  "page": "https://www.flickr.com/photos/strangeones/2954358117",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Strange Ones",
+  "title": "Goat",
+  "box": [
+   0.025,
+   0.497,
+   0.764,
+   0.944
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "bat",
+  "name": "Fruit bat",
+  "id": "3dde237e0a92ffe0",
+  "page": "https://www.flickr.com/photos/richo-fan/4310074837",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Richo.Fan",
+  "title": "Fruit bat"
+ },
+ {
+  "set": "animals",
+  "key": "puffin",
+  "name": "Puffin",
+  "id": "64b6dd996c48efa3",
+  "page": "https://www.flickr.com/photos/oskaree/7767205818",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "óskar elías sigurðsson",
+  "title": "puffin"
+ },
+ {
+  "set": "animals",
+  "key": "meerkat",
+  "name": "Meerkat",
+  "id": "0c076c92ba7db92c",
+  "page": "https://www.flickr.com/photos/dannyboymalinga/4706863667",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Dan Davison",
+  "title": "meerkat"
+ },
+ {
+  "set": "animals",
+  "key": "red_panda",
+  "name": "Red panda",
+  "id": "b42397202ff20827",
+  "page": "https://www.flickr.com/photos/matthijskoster/746427079",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Matthijs Koster",
+  "title": "Red Panda",
+  "box": [
+   0.242,
+   0.116,
+   0.714,
+   0.964
+  ]
+ },
+ {
+  "set": "animals",
+  "key": "panda",
+  "name": "Giant panda",
+  "id": "381589ddb43267b4",
+  "page": "https://www.flickr.com/photos/gzlu/7708872342",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "George Lu",
+  "title": "Panda",
+  "box": [
+   0.04,
+   0.176,
+   0.623,
+   0.872
+  ]
+ },
+ {
+  "set": "places",
+  "key": "desert",
+  "name": "Desert",
+  "id": "18ce2544143c2499",
+  "page": "https://www.flickr.com/photos/rickmccharles/13420973914/",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Rick McCharles",
+  "title": "Sossusvlei Dunes, Namibia"
+ },
+ {
+  "set": "places",
+  "key": "beach",
+  "name": "Beach",
+  "id": "6f7ad74df0518695",
+  "page": "https://www.flickr.com/photos/sids1/3386384014",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Sids1",
+  "title": "Long Beach"
+ },
+ {
+  "set": "places",
+  "key": "palms",
+  "name": "Palm beach",
+  "id": "8c3dcf62f00966c5",
+  "page": "https://www.flickr.com/photos/38494596@N00/404940057",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Maggie",
+  "title": "Beach"
+ },
+ {
+  "set": "places",
+  "key": "farm",
+  "name": "Old barn",
+  "id": "894aa878007dc188",
+  "page": "https://www.flickr.com/photos/mcleod/14493875154",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Scott McLeod",
+  "title": "Barn"
+ },
+ {
+  "set": "places",
+  "key": "reef",
+  "name": "Coral reef",
+  "id": "4fd9bc224f66de06",
+  "page": "https://www.flickr.com/photos/22032337@N02/8313583903",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Steve Garner",
+  "title": "Reef"
+ },
+ {
+  "set": "places",
+  "key": "pond",
+  "name": "Lily pond",
+  "id": "10dfd352cf5e7458",
+  "page": "https://www.flickr.com/photos/patrickstandish/4937176682",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Patrick Standish",
+  "title": "Waterlily"
+ },
+ {
+  "set": "places",
+  "key": "savanna",
+  "name": "Savanna",
+  "id": "f52247549d6e2c60",
+  "page": "https://www.flickr.com/photos/cmichel67/9675207062",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Christopher Michel",
+  "title": "Masai Mara"
+ },
+ {
+  "set": "places",
+  "key": "outback",
+  "name": "Uluru",
+  "id": "914ffc3abd6e0663",
+  "page": "https://www.flickr.com/photos/robertnyman/189606845",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Robert Nyman",
+  "title": "Ayers Rock/Uluru"
+ },
+ {
+  "set": "places",
+  "key": "gum_forest",
+  "name": "Karri trees",
+  "id": "e5cf8968c9775df7",
+  "page": "https://www.flickr.com/photos/robertpaulyoung/2771508322",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Robert Young",
+  "title": "Karri forest"
+ },
+ {
+  "set": "places",
+  "key": "jungle",
+  "name": "Rainforest",
+  "id": "030843dd8e61f9a6",
+  "page": "https://www.flickr.com/photos/vkreay/4131477599",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Victoria Reay",
+  "title": "Rainforest"
+ },
+ {
+  "set": "places",
+  "key": "mountains",
+  "name": "Snowy peaks",
+  "id": "d4461d112ee73909",
+  "page": "https://www.flickr.com/photos/29638108@N06/12865059223/",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Jennifer C.",
+  "title": "Mountains"
+ },
+ {
+  "set": "places",
+  "key": "meadow",
+  "name": "Meadow",
+  "id": "73bcf2bb120738ac",
+  "page": "https://www.flickr.com/photos/timwilson/942104813",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Tim Wilson",
+  "title": "Alpine meadow"
+ },
+ {
+  "set": "places",
+  "key": "cave",
+  "name": "Cave",
+  "id": "2f00a57644aa25d1",
+  "page": "https://www.flickr.com/photos/16971556@N06/5074754817",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "faeryhedgehog",
+  "title": "Cave"
+ },
+ {
+  "set": "places",
+  "key": "river",
+  "name": "River",
+  "id": "563dab5a49f7cda8",
+  "page": "https://www.flickr.com/photos/29638108@N06/4638388660",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Jennifer C.",
+  "title": "River"
+ },
+ {
+  "set": "places",
+  "key": "lighthouse",
+  "name": "Lighthouse",
+  "id": "0c83f3542662bd6a",
+  "page": "https://www.flickr.com/photos/jamescull/5613919284",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "James Cull",
+  "title": "Lighthouse"
+ },
+ {
+  "set": "places",
+  "key": "volcano",
+  "name": "Volcano",
+  "id": "8f5b54de4158d2e1",
+  "page": "https://www.flickr.com/photos/graeme/5954730831",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Graeme Churchard",
+  "title": "Arenal Volcano-1"
+ },
+ {
+  "set": "places",
+  "key": "aurora",
+  "name": "Northern lights",
+  "id": "3e9198ef1a99e4bc",
+  "page": "https://www.flickr.com/photos/marceloquinan/10333472796",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Marcelo Quinan",
+  "title": "Aurora Borealis"
+ },
+ {
+  "set": "places",
+  "key": "waterfall",
+  "name": "Waterfall",
+  "id": "a3c395eea3435462",
+  "page": "https://www.flickr.com/photos/fhsu/2947159265",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Fred Hsu",
+  "title": "Waterfall"
+ },
+ {
+  "set": "places",
+  "key": "city",
+  "name": "City at night",
+  "id": "2c743b2beda42dea",
+  "page": "https://www.flickr.com/photos/thenails1/3407081120",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "thenails",
+  "title": "\"New York Skyline Night Blur 2\""
+ },
+ {
+  "set": "places",
+  "key": "vineyard",
+  "name": "Vineyard",
+  "id": "ec70f3b11ea466d2",
+  "page": "https://www.flickr.com/photos/aidanwojtas/2360786976",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Aidan",
+  "title": "Vineyard"
+ },
+ {
+  "set": "places",
+  "key": "autumn",
+  "name": "Autumn trees",
+  "id": "5c9582f835ec5072",
+  "page": "https://www.flickr.com/photos/jodotorg/8109128350",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "David Jakes",
+  "title": "Fall Road"
+ },
+ {
+  "set": "places",
+  "key": "canyon",
+  "name": "Grand Canyon",
+  "id": "109eae401d359605",
+  "page": "https://www.flickr.com/photos/leomei/2602540192",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Lin Mei",
+  "title": "Grand Canyon"
+ },
+ {
+  "set": "places",
+  "key": "blossom",
+  "name": "Cherry blossom",
+  "id": "6d3bed485d5342cd",
+  "page": "https://www.flickr.com/photos/hkase/5602985675",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "hkase",
+  "title": "Sakura"
+ },
+ {
+  "set": "places",
+  "key": "island",
+  "name": "Island",
+  "id": "fffcac9e084d5478",
+  "page": "https://www.flickr.com/photos/vishwaant/4486224184",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "vishwaant avk",
+  "title": "lone Island"
+ },
+ {
+  "set": "places",
+  "key": "lake",
+  "name": "Mountain lake",
+  "id": "2b2d422c5e43a35c",
+  "page": "https://www.flickr.com/photos/endlisnis/238169694",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Endlisnis",
+  "title": "Bow Lake"
+ },
+ {
+  "set": "places",
+  "key": "tulips",
+  "name": "Tulips",
+  "id": "026474c4f975c52c",
+  "page": "https://www.flickr.com/photos/leomei/78317457",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Lin Mei",
+  "title": "Keukenhof"
+ },
+ {
+  "set": "places",
+  "key": "lavender",
+  "name": "Lavender field",
+  "id": "0b7da33be66a02e8",
+  "page": "https://www.flickr.com/photos/frans16611/14506898312",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "François  Philipp",
+  "title": "Lavender Fields"
+ },
+ {
+  "set": "places",
+  "key": "fjord",
+  "name": "Fjord",
+  "id": "d82b97c94286501f",
+  "page": "https://www.flickr.com/photos/sunrise/35693910/",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "color line",
+  "title": "Fjord"
+ },
+ {
+  "set": "places",
+  "key": "rice_terraces",
+  "name": "Rice terraces",
+  "id": "96f619e0298642a0",
+  "page": "https://www.flickr.com/photos/v-a-k/11777277553",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Hoang Giang Hai",
+  "title": "Rice Terraces"
+ },
+ {
+  "set": "places",
+  "key": "mist",
+  "name": "Misty morning",
+  "id": "934dd658e2ab6de9",
+  "page": "https://www.flickr.com/photos/usfwsmtnprairie/20229742594",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "USFWS Mountain-Prairie",
+  "title": "Misty willows"
+ },
+ {
+  "set": "places",
+  "key": "bridge",
+  "name": "Covered bridge",
+  "id": "fc590c9e08827b09",
+  "page": "https://www.flickr.com/photos/36319440@N05/8388687188",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "geopungo",
+  "title": "Old Covered Bridge"
+ },
+ {
+  "set": "places",
+  "key": "road",
+  "name": "Country road",
+  "id": "16202f41f6deb167",
+  "page": "https://www.flickr.com/photos/lmlienau/58770771",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Global Reactions",
+  "title": "Country Road"
+ },
+ {
+  "set": "places",
+  "key": "winter",
+  "name": "Winter forest",
+  "id": "91517073ddd574de",
+  "page": "https://www.flickr.com/photos/gnilenkov/8448559950",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Aleksey Gnilenkov",
+  "title": "Winter Forest"
+ },
+ {
+  "set": "places",
+  "key": "cliffs",
+  "name": "Sea cliffs",
+  "id": "e8084cb6eb7024a7",
+  "page": "https://www.flickr.com/photos/talliskeeton/4535155427",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Tallis Keeton",
+  "title": "Moher"
+ },
+ {
+  "set": "places",
+  "key": "redwoods",
+  "name": "Redwoods",
+  "id": "b9d187eb3472b01a",
+  "page": "https://www.flickr.com/photos/michaelbalint/8634008094",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Michael Balint",
+  "title": "Redwoods"
+ },
+ {
+  "set": "places",
+  "key": "canola",
+  "name": "Canola field",
+  "id": "849ebbe35d9d90d5",
+  "page": "https://www.flickr.com/photos/wheatfields/2497000165",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "allispossible.org.uk",
+  "title": "Canola in bloom"
+ },
+ {
+  "set": "places",
+  "key": "geyser",
+  "name": "Geyser",
+  "id": "670dcac06f7574b5",
+  "page": "https://www.flickr.com/photos/jsjgeology/8274252439",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "James St. John",
+  "title": "Old Faithful Geyser 1"
+ },
+ {
+  "set": "places",
+  "key": "monument_valley",
+  "name": "Monument Valley",
+  "id": "24cfcc621dcee3fc",
+  "page": "https://www.flickr.com/photos/robsettantasei/2851774054",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Roberto",
+  "title": "Monument Valley"
+ },
+ {
+  "set": "places",
+  "key": "fishing_village",
+  "name": "Fishing village",
+  "id": "932808ff351a14e4",
+  "page": "https://www.flickr.com/photos/victorvelez/4948151831",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Víctor Vélez",
+  "title": "Lofoten Islands"
+ },
+ {
+  "set": "places",
+  "key": "hay_bales",
+  "name": "Hay bales",
+  "id": "6b7882e94967c1a1",
+  "page": "https://www.flickr.com/photos/michaeljohnbutton/14330058406",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Michael Button",
+  "title": "Hay bales"
+ },
+ {
+  "set": "landmarks",
+  "key": "opera_house",
+  "name": "Sydney Opera House",
+  "id": "0ec00fd8f644c1d8",
+  "page": "https://www.flickr.com/photos/robertnyman/189602516",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Robert Nyman",
+  "title": "Sydney Opera House"
+ },
+ {
+  "set": "landmarks",
+  "key": "harbour_bridge",
+  "name": "Sydney Harbour Bridge",
+  "id": "4ef7aca757781071",
+  "page": "https://www.flickr.com/photos/discoverytourstv/16073571326",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "My Discovery",
+  "title": "Sydney Harbour Bridge"
+ },
+ {
+  "set": "landmarks",
+  "key": "eiffel",
+  "name": "Eiffel Tower",
+  "id": "092337c8f1deea33",
+  "page": "https://www.flickr.com/photos/yukikomatsuoka/12138826453",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Yukiko Matsuoka",
+  "title": "Tower Eiffel"
+ },
+ {
+  "set": "landmarks",
+  "key": "colosseum",
+  "name": "Colosseum",
+  "id": "cc784797255b2cc7",
+  "page": "https://www.flickr.com/photos/antmoose/36652919",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Anthony Majanlahti",
+  "title": "colosseum at dusk"
+ },
+ {
+  "set": "landmarks",
+  "key": "taj_mahal",
+  "name": "Taj Mahal",
+  "id": "36582811e8d04a78",
+  "page": "https://www.flickr.com/photos/dylwalters/438484538",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Dylan Walters",
+  "title": "Taj Mahal at Dawn"
+ },
+ {
+  "set": "landmarks",
+  "key": "big_ben",
+  "name": "Big Ben",
+  "id": "597058c659b3230e",
+  "page": "https://www.flickr.com/photos/rvr/21029524406",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Victor R. Ruiz",
+  "title": "Big Ben"
+ },
+ {
+  "set": "landmarks",
+  "key": "liberty",
+  "name": "Statue of Liberty",
+  "id": "d875075339043701",
+  "page": "https://www.flickr.com/photos/37413846@N03/4588100754",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Emily is skittles",
+  "title": "Statue of Liberty"
+ },
+ {
+  "set": "landmarks",
+  "key": "golden_gate",
+  "name": "Golden Gate Bridge",
+  "id": "70baa9ba623ef3cf",
+  "page": "https://www.flickr.com/photos/joanet/16075461243",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Joan Campderrós-i-Canas",
+  "title": "Golden Gate bridge"
+ },
+ {
+  "set": "landmarks",
+  "key": "stonehenge",
+  "name": "Stonehenge",
+  "id": "5d43704f57ba611c",
+  "page": "https://www.flickr.com/photos/laszlo-photo/3425200141",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "LASZLO ILYES",
+  "title": "Stonehenge Rocks!"
+ },
+ {
+  "set": "landmarks",
+  "key": "machu_picchu",
+  "name": "Machu Picchu",
+  "id": "0d1858e812705a24",
+  "page": "https://www.flickr.com/photos/johanohrling/3746259451",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "johrling",
+  "title": "Machu Picchu"
+ },
+ {
+  "set": "landmarks",
+  "key": "great_wall",
+  "name": "Great Wall of China",
+  "id": "89a01520c017ee8a",
+  "page": "https://www.flickr.com/photos/preetamrai/911158",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Yosomono",
+  "title": "great wall, china"
+ },
+ {
+  "set": "landmarks",
+  "key": "pyramids",
+  "name": "Pyramids of Giza",
+  "id": "091a0b137505a9cf",
+  "page": "https://www.flickr.com/photos/jaybergesen/3335698859",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Jay Bergesen",
+  "title": "Pyramids at Giza"
+ },
+ {
+  "set": "landmarks",
+  "key": "petra",
+  "name": "Petra",
+  "id": "f08c7248ed87956e",
+  "page": "https://www.flickr.com/photos/jcookfisher/13669648195",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "jcookfisher",
+  "title": "Petra"
+ },
+ {
+  "set": "landmarks",
+  "key": "pisa",
+  "name": "Leaning Tower of Pisa",
+  "id": "69fb8a85fb789a3d",
+  "page": "https://www.flickr.com/photos/reservasdecoches/9423820658",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Alquiler de Coches",
+  "title": "Torre de Pisa"
+ },
+ {
+  "set": "landmarks",
+  "key": "sagrada",
+  "name": "Sagrada Família",
+  "id": "62d7ae4d47858734",
+  "page": "https://www.flickr.com/photos/32742728@N00/8121152566",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "soupstance",
+  "title": "Sagrada Família"
+ },
+ {
+  "set": "landmarks",
+  "key": "acropolis",
+  "name": "Acropolis",
+  "id": "98471538fc77a177",
+  "page": "https://www.flickr.com/photos/abir82/3811143741",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Abir Anwar",
+  "title": "Acropolis 6"
+ },
+ {
+  "set": "landmarks",
+  "key": "angkor",
+  "name": "Angkor Wat",
+  "id": "f238a7f01e6ecd13",
+  "page": "https://www.flickr.com/photos/30733371@N00/1347401254",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "spotter_nl",
+  "title": "Angkor Wat"
+ },
+ {
+  "set": "landmarks",
+  "key": "redeemer",
+  "name": "Christ the Redeemer",
+  "id": "bd7f7f7187f06ef9",
+  "page": "https://www.flickr.com/photos/soldon/3321109356",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Rodrigo Soldon",
+  "title": "Cristo Redentor",
+  "box": [
+   0.32,
+   0.1,
+   0.74,
+   0.6
+  ]
+ },
+ {
+  "set": "landmarks",
+  "key": "brandenburg",
+  "name": "Brandenburg Gate",
+  "id": "b3dacfb951d86740",
+  "page": "https://www.flickr.com/photos/willpalmer/378561822",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Will Palmer",
+  "title": "Brandenburg Gate, Berlin"
+ },
+ {
+  "set": "landmarks",
+  "key": "burj",
+  "name": "Burj Khalifa",
+  "id": "1db276cadd27bcd7",
+  "page": "https://www.flickr.com/photos/51252776@N04/6896648194",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Colin Capelle",
+  "title": "Burj Khalifa"
+ },
+ {
+  "set": "landmarks",
+  "key": "tower_bridge",
+  "name": "Tower Bridge",
+  "id": "9f88954bc2ea8f55",
+  "page": "https://www.flickr.com/photos/lawriecate/2486926829",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Lawrie Cate",
+  "title": "Tower Bridge"
+ },
+ {
+  "set": "landmarks",
+  "key": "neuschwanstein",
+  "name": "Neuschwanstein Castle",
+  "id": "afe94429c9c84ccb",
+  "page": "https://www.flickr.com/photos/xlibber/8911098161",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "xlibber",
+  "title": "Neuschwanstein Castle"
+ },
+ {
+  "set": "landmarks",
+  "key": "st_basils",
+  "name": "St Basil's Cathedral",
+  "id": "96c48005d5a7710f",
+  "page": "https://www.flickr.com/photos/jurvetson/3765757665",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Steve Jurvetson",
+  "title": "St. Basil’s Cathedral"
+ },
+ {
+  "set": "landmarks",
+  "key": "hagia_sophia",
+  "name": "Hagia Sophia",
+  "id": "93cb119dadfa29a6",
+  "page": "https://www.flickr.com/photos/turkeyvision/7165710681",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Turkey Vision",
+  "title": "Hagia Sophia"
+ },
+ {
+  "set": "landmarks",
+  "key": "rushmore",
+  "name": "Mount Rushmore",
+  "id": "12c38ec3af88cda8",
+  "page": "https://www.flickr.com/photos/nat507/7323270792",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Nathan Hughes Hamilton",
+  "title": "Mount Rushmore, 2012"
+ },
+ {
+  "set": "landmarks",
+  "key": "arc",
+  "name": "Arc de Triomphe",
+  "id": "4e4ee9df179d45fa",
+  "page": "https://www.flickr.com/photos/mickou/1051651563",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Thomassin Mickaël",
+  "title": "Arc de triomphe"
+ },
+ {
+  "set": "landmarks",
+  "key": "space_needle",
+  "name": "Space Needle",
+  "id": "3ae9a6e41159ce84",
+  "page": "https://www.flickr.com/photos/clairity/348909199",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Sharon Mollerus",
+  "title": "Space Needle"
+ },
+ {
+  "set": "landmarks",
+  "key": "chichen",
+  "name": "Chichén Itzá",
+  "id": "84595089aa6812bc",
+  "page": "https://www.flickr.com/photos/shauser/4244911475",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Shannon Hauser",
+  "title": "Chichen Itza III"
+ },
+ {
+  "set": "landmarks",
+  "key": "moai",
+  "name": "Easter Island",
+  "id": "26ca3b6e3c0d8886",
+  "page": "https://www.flickr.com/photos/ndecam/5804374210",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Nicolas de Camaret",
+  "title": "Easter Island Ahu Tongariki"
+ },
+ {
+  "set": "landmarks",
+  "key": "edinburgh",
+  "name": "Edinburgh Castle",
+  "id": "77a0e8609251c2fd",
+  "page": "https://www.flickr.com/photos/dantaylor/4609112097",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Dan Taylor-Watt",
+  "title": "Edinburgh castle"
+ },
+ {
+  "set": "landmarks",
+  "key": "st_michel",
+  "name": "Mont-Saint-Michel",
+  "id": "f3b569c40a261d04",
+  "page": "https://www.flickr.com/photos/amerune/3929640706",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Maureen",
+  "title": "Mont Saint-Michel"
+ },
+ {
+  "set": "landmarks",
+  "key": "trevi",
+  "name": "Trevi Fountain",
+  "id": "bb13bb5a79987931",
+  "page": "https://www.flickr.com/photos/librarygroover/8883524779",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Librarygroover",
+  "title": "Trevi fountain - Rome"
+ },
+ {
+  "set": "landmarks",
+  "key": "kinkakuji",
+  "name": "Golden Pavilion",
+  "id": "4b3d4c5992df73de",
+  "page": "https://www.flickr.com/photos/eskimojustice/505189545",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "M",
+  "title": "Golden Pavilion"
+ },
+ {
+  "set": "landmarks",
+  "key": "empire_state",
+  "name": "Empire State Building",
+  "id": "918a05e6b8305139",
+  "page": "https://www.flickr.com/photos/joshkehn/7421706314",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Joshua Kehn",
+  "title": "Empire State"
+ },
+ {
+  "set": "landmarks",
+  "key": "windsor",
+  "name": "Windsor Castle",
+  "id": "e6b9469e43b14eaf",
+  "page": "https://www.flickr.com/photos/deletia/526490994",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Sharon",
+  "title": "2007 0519 Windsor Castle 1"
+ },
+ {
+  "set": "landmarks",
+  "key": "capitol",
+  "name": "US Capitol",
+  "id": "9dac8e10c94238c6",
+  "page": "https://www.flickr.com/photos/groovysoup/5489127561",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Dave Newman",
+  "title": "Capitol Building"
+ },
+ {
+  "set": "landmarks",
+  "key": "louvre",
+  "name": "Louvre Pyramid",
+  "id": "6a1f7152a94119b9",
+  "page": "https://www.flickr.com/photos/kostas-limitsios/19476752591",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Kostas Limitsios",
+  "title": "Louvre"
+ },
+ {
+  "set": "landmarks",
+  "key": "cn_tower",
+  "name": "CN Tower",
+  "id": "eb878f3e17476280",
+  "page": "https://www.flickr.com/photos/msvg/4962987368",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Michael Gil",
+  "title": "CN Tower"
+ },
+ {
+  "set": "flowers",
+  "key": "rose",
+  "name": "Rose",
+  "id": "0ab14287965de72b",
+  "page": "https://www.flickr.com/photos/the_pink_princess/288371533",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Katy",
+  "title": "Rose"
+ },
+ {
+  "set": "flowers",
+  "key": "tulip",
+  "name": "Tulip",
+  "id": "51b4105eea26d924",
+  "page": "https://www.flickr.com/photos/thegrid-ch/4945315538",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Marcel Grieder",
+  "title": "Tulips"
+ },
+ {
+  "set": "flowers",
+  "key": "sunflower",
+  "name": "Sunflower",
+  "id": "c9a6623ee32c15e4",
+  "page": "https://www.flickr.com/photos/benchristenson/7859742340",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Ben Christenson",
+  "title": "Sunflower"
+ },
+ {
+  "set": "flowers",
+  "key": "lavender",
+  "name": "Lavender",
+  "id": "97b1e870eb3bc82f",
+  "page": "https://www.flickr.com/photos/ozmafan/4803057995/",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Chelsea Nesvig",
+  "title": "lavender"
+ },
+ {
+  "set": "flowers",
+  "key": "daisy",
+  "name": "Daisy",
+  "id": "9859db6564b7f5a4",
+  "page": "https://www.flickr.com/photos/renemensen/8063844363",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Alias 0591",
+  "title": "Daisy"
+ },
+ {
+  "set": "flowers",
+  "key": "orchid",
+  "name": "Orchid",
+  "id": "f9f8b6e70ea9ce85",
+  "page": "https://www.flickr.com/photos/jitze1942/6780769821",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Jitze Couperus",
+  "title": "Orchid"
+ },
+ {
+  "set": "flowers",
+  "key": "waterlily",
+  "name": "Water lily",
+  "id": "e561df725bf5d277",
+  "page": "https://www.flickr.com/photos/pslee999/15388431726",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "白士 李",
+  "title": "Lotus"
+ },
+ {
+  "set": "flowers",
+  "key": "iris",
+  "name": "Iris",
+  "id": "4d773a40031f452e",
+  "page": "https://www.flickr.com/photos/81847300@N06/7897394252",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "calligui",
+  "title": "Iris"
+ },
+ {
+  "set": "flowers",
+  "key": "poppy",
+  "name": "Poppy",
+  "id": "fe01d525cf561437",
+  "page": "https://www.flickr.com/photos/atoach/8090996996",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Tim Green",
+  "title": "Poppy"
+ },
+ {
+  "set": "flowers",
+  "key": "hibiscus",
+  "name": "Hibiscus",
+  "id": "6049b2384e0afac8",
+  "page": "https://www.flickr.com/photos/andreanna/2707216000",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Andreanna Moya Photography",
+  "title": "Hibiscus"
+ },
+ {
+  "set": "flowers",
+  "key": "magnolia",
+  "name": "Magnolia",
+  "id": "de926e538c6729af",
+  "page": "https://www.flickr.com/photos/96228372@N06/16379518154",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Heath Cajandig",
+  "title": "Magnolia Spring"
+ },
+ {
+  "set": "flowers",
+  "key": "camellia",
+  "name": "Camellia",
+  "id": "b3ebfea20dc1f3f4",
+  "page": "https://www.flickr.com/photos/29946195@N07/7990514812",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "kkmarais",
+  "title": "Camellia"
+ },
+ {
+  "set": "flowers",
+  "key": "dahlia",
+  "name": "Dahlia",
+  "id": "00facfa1a6fa3842",
+  "page": "https://www.flickr.com/photos/10413717@N08/7748887478",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Smabs Sputzer",
+  "title": "Pink Dahlia"
+ },
+ {
+  "set": "flowers",
+  "key": "peony",
+  "name": "Peony",
+  "id": "c083cfe27b00f97d",
+  "page": "https://www.flickr.com/photos/27384147@N02/7173363093",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Ano Lobb",
+  "title": "Pink Peony"
+ },
+ {
+  "set": "flowers",
+  "key": "hydrangea",
+  "name": "Hydrangea",
+  "id": "b2626c78dfda2b15",
+  "page": "https://www.flickr.com/photos/flametree/21197872921",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Mara 1",
+  "title": "Hydrangea Lilac"
+ },
+ {
+  "set": "flowers",
+  "key": "bluebell",
+  "name": "Bluebell",
+  "id": "7f5dd45ca24a5d92",
+  "page": "https://www.flickr.com/photos/paultomlin/3524629063",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Paul Tomlin",
+  "title": "Bluebell Flower"
+ },
+ {
+  "set": "flowers",
+  "key": "daffodil",
+  "name": "Daffodil",
+  "id": "33f23cbeb4776125",
+  "page": "https://www.flickr.com/photos/usfwspacific/5695677907",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "USFWS - Pacific Region",
+  "title": "Daffodil"
+ },
+ {
+  "set": "flowers",
+  "key": "lily",
+  "name": "Lily",
+  "id": "74adb98086bff0d5",
+  "page": "https://www.flickr.com/photos/audreyjm529/3773283391",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Audrey",
+  "title": "Lily"
+ },
+ {
+  "set": "flowers",
+  "key": "protea",
+  "name": "Protea",
+  "id": "1fd38733d6121582",
+  "page": "https://www.flickr.com/photos/hisgett/8522476254/",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Tony Hisgett",
+  "title": "Protea 1"
+ },
+ {
+  "set": "flowers",
+  "key": "waratah",
+  "name": "Waratah",
+  "id": "705079d5f09eec46",
+  "page": "https://www.flickr.com/photos/hisgett/222279633",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Tony Hisgett",
+  "title": "Waratah"
+ },
+ {
+  "set": "flowers",
+  "key": "banksia",
+  "name": "Banksia",
+  "id": "c29db0589c56c9cc",
+  "page": "https://www.flickr.com/photos/wikiwill/16733710943",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "William",
+  "title": "Banksia"
+ },
+ {
+  "set": "flowers",
+  "key": "grevillea",
+  "name": "Grevillea",
+  "id": "476cdd12dfa60566",
+  "page": "https://www.flickr.com/photos/tgerus/4804054479",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Tatters ❀",
+  "title": "Grevillea 'Majestic'"
+ },
+ {
+  "set": "flowers",
+  "key": "wattle",
+  "name": "Wattle",
+  "id": "e1ea13c6b427bae4",
+  "page": "https://www.flickr.com/photos/richard_jones/2197081528",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Richard Jones",
+  "title": "Wattle"
+ },
+ {
+  "set": "flowers",
+  "key": "frangipani",
+  "name": "Frangipani",
+  "id": "1b11586d2f3926df",
+  "page": "https://www.flickr.com/photos/kyknoord/110375665",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Kyknoord",
+  "title": "Frangipani"
+ },
+ {
+  "set": "flowers",
+  "key": "paradise",
+  "name": "Bird of paradise",
+  "id": "24d6092d71aa0776",
+  "page": "https://www.flickr.com/photos/nexus2006/5993078941",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Krishna",
+  "title": "Bird of Paradise Flower"
+ },
+ {
+  "set": "flowers",
+  "key": "foxglove",
+  "name": "Foxglove",
+  "id": "28943a483df8aa98",
+  "page": "https://www.flickr.com/photos/robertlylebolton/16885005213",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Robert Lyle Bolton",
+  "title": "Foxglove"
+ },
+ {
+  "set": "flowers",
+  "key": "anemone",
+  "name": "Anemone",
+  "id": "9329ae3948239285",
+  "page": "https://www.flickr.com/photos/10413717@N08/16687908090",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Smabs Sputzer",
+  "title": "Anemone"
+ },
+ {
+  "set": "flowers",
+  "key": "passion",
+  "name": "Passion flower",
+  "id": "4d147e014207135c",
+  "page": "https://www.flickr.com/photos/michaelnukular/15177616101",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Michael Nukular",
+  "title": "Passion Flower with Bee"
+ },
+ {
+  "set": "flowers",
+  "key": "crocus",
+  "name": "Crocus",
+  "id": "31933db95d819a28",
+  "page": "https://www.flickr.com/photos/calliope/8090482",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "liz west",
+  "title": "crocus close"
+ },
+ {
+  "set": "flowers",
+  "key": "fuchsia",
+  "name": "Fuchsia",
+  "id": "b14f86524cb91247",
+  "page": "https://www.flickr.com/photos/silkebaron/15261946755/",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "prilfish",
+  "title": "Fuchsia"
+ },
+ {
+  "set": "flowers",
+  "key": "snowdrop",
+  "name": "Snowdrop",
+  "id": "a1f0a7fecb3d38e2",
+  "page": "https://www.flickr.com/photos/arenamontanus/2253813702",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Anders Sandberg",
+  "title": "Snowdrops"
+ },
+ {
+  "set": "flowers",
+  "key": "cornflower",
+  "name": "Cornflower",
+  "id": "dff1b93a4b88ebe9",
+  "page": "https://www.flickr.com/photos/foshie/5849669951",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "foshie",
+  "title": "Cornflower"
+ },
+ {
+  "set": "flowers",
+  "key": "agapanthus",
+  "name": "Agapanthus",
+  "id": "d2835b06313049b3",
+  "page": "https://www.flickr.com/photos/andiedg/2716021323",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Andrea DG",
+  "title": "Agapanthus"
+ },
+ {
+  "set": "flowers",
+  "key": "thistle",
+  "name": "Thistle",
+  "id": "576e471c17bae505",
+  "page": "https://www.flickr.com/photos/deadling/910668148",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Eric",
+  "title": "Thistle & Bee"
+ },
+ {
+  "set": "flowers",
+  "key": "clematis",
+  "name": "Clematis",
+  "id": "fd4978874245fedb",
+  "page": "https://www.flickr.com/photos/88374602@N06/18877595339",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Bonnie Council",
+  "title": "Clematis"
+ },
+ {
+  "set": "flowers",
+  "key": "gerbera",
+  "name": "Gerbera",
+  "id": "86abf91810a47f44",
+  "page": "https://www.flickr.com/photos/mikequozl/8737319234",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "mikequozl",
+  "title": "Gerbera Flower"
+ },
+ {
+  "set": "flowers",
+  "key": "bottlebrush",
+  "name": "Bottlebrush",
+  "id": "4870b1f93fd96ae4",
+  "page": "https://www.flickr.com/photos/zeevveez/17341030642",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "zeevveez",
+  "title": "Callistemon -1"
+ },
+ {
+  "set": "flowers",
+  "key": "geranium",
+  "name": "Geranium",
+  "id": "7c82b9d1f014e580",
+  "page": "https://www.flickr.com/photos/forwardsteps/4021710660",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Thea Westra",
+  "title": "Geranium 1"
+ },
+ {
+  "set": "flowers",
+  "key": "marigold",
+  "name": "Marigold",
+  "id": "0a846d319c77566a",
+  "page": "https://www.flickr.com/photos/araswami/2717412258",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Swaminathan",
+  "title": "French Marigold"
+ },
+ {
+  "set": "flowers",
+  "key": "kangaroo_paw",
+  "name": "Kangaroo paw",
+  "id": "216fa5269be4a261",
+  "page": "https://www.flickr.com/photos/mpfl/4936575567",
+  "lic": "https://creativecommons.org/licenses/by/2.0/",
+  "author": "Matthias Liffers",
+  "title": "Kangaroo paw"
+ }
+]

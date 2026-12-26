@@ -1,5 +1,5 @@
 extends Control
-## The table for Pairs, Threes, Wandering Cards, Animal Homes and Car Spotter.
+## The table for Pairs, Threes, Shifting Cards, Habitats and Car Spotter.
 
 const Deck = preload("res://scripts/deck.gd")
 const Card = preload("res://scripts/card.gd")
@@ -43,15 +43,11 @@ func start() -> void:
 	_say_turn()
 
 
-func _aspect() -> float:
-	return 4.0 / 3.0 if config.mode == "cars" else Pictures.aspect(config.set)
-
-
 func _arrange() -> void:
 	var space := Rect2(Vector2(28, 14), size - Vector2(56, 34))
-	var grid := Deck.layout(nodes.size(), space.size, Card.shape(_aspect(), _caption), GAP)
+	var grid := Deck.layout(nodes.size(), space.size, Card.shape(_caption), GAP)
 	# A dozen cards needn't be enormous.
-	var most := 230.0 * (1.25 if _aspect() > 1.0 else 1.0)
+	var most := 290.0
 	if grid.size.x > most:
 		grid.size *= most / grid.size.x
 	for i in nodes.size():
@@ -119,11 +115,11 @@ func _match_words(picked: Array) -> String:
 	var a: String = deck.cards[picked[0]].id
 	var b: String = deck.cards[picked[1]].id
 	if config.mode == "homes":
-		if a.begins_with("scenes/"):
+		if a.begins_with("places/"):
 			a = b
 		for h in Pictures.HOMES:
-			if a == "pictures/" + h[0]:
-				return "%s: %s" % [Pictures.label(a), Pictures.label("scenes/" + h[1])]
+			if a == "animals/" + h[0]:
+				return "%s: %s" % [Pictures.label(a), Pictures.label("places/" + h[1])]
 	return Pictures.label(a)
 
 
@@ -208,5 +204,5 @@ func status() -> String:
 	return "%d turn%s     %d to find" % [deck.turns, "" if deck.turns == 1 else "s", deck.matches_left()]
 
 
-func hearts() -> int:
+func chances() -> int:
 	return -1

@@ -57,7 +57,6 @@ save("slide", swish(.34, 300, 1800, lambda k: np.sin(np.pi * k) ** 1.5), .25)
 save("match", mix([(0, bar(note(72)), .8), (.09, bar(note(76)), .8), (.18, bar(note(79)), 1)]))
 save("miss", mix([(0, bar(note(55), .5, .15), .9), (.13, bar(note(51), .6, .15), 1)]), .42)
 save("click", bar(note(79), .16, .5), .25)
-save("pop", mix([(0, slide(260, 720, .13), 1)]), .35)
 save("win", mix([(i * .11, bar(note(n), 1.2), .7) for i, n in enumerate((60, 64, 67, 72, 76, 79, 84))] + [(.88, bar(note(n), 1.6), .6) for n in (72, 76, 79, 84)]))
 save("burst", swish(.7, 120, 1600, lambda k: np.exp(-k * 6) * np.minimum(k * 60, 1)), .3)
 # One note for each animal in Follow the Animals: a scale where any two sound well together.

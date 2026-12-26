@@ -7,28 +7,26 @@ const Records = preload("res://scripts/records.gd")
 const Fireworks = preload("res://scripts/fireworks.gd")
 const Home = preload("res://scripts/home.gd")
 const UI = preload("res://scripts/ui.gd")
-const GAMES := {"follow": "follow", "arrival": "arrival", "trip": "trip", "hide": "hide_seek", "gone": "who_left"}
+const GAMES := {"follow": "follow", "arrival": "arrival", "trip": "trip", "hide": "where", "gone": "missing"}
 
 
-class Hearts extends Control:
+## The mistakes still allowed, as small brass discs.
+class Chances extends Control:
 	var left := 3:
 		set(v):
 			left = v
 			queue_redraw()
 
 	func _init() -> void:
-		custom_minimum_size = Vector2(102, 30)
+		custom_minimum_size = Vector2(74, 24)
 		size_flags_vertical = SIZE_SHRINK_CENTER
 
 	func _draw() -> void:
 		for i in 3:
-			var c := Vector2(17 + i * 34, 14)
-			var color := UI.CORAL if i < left else Color(UI.INK, .16)
-			var pts := PackedVector2Array()
-			for k in 40:
-				var a := TAU * k / 40
-				pts.append(c + Vector2(16 * pow(sin(a), 3), -(13 * cos(a) - 5 * cos(2 * a) - 2 * cos(3 * a) - cos(4 * a))) * .82)
-			draw_colored_polygon(pts, color)
+			var c := Vector2(13 + i * 24, 12)
+			if i < left:
+				draw_circle(c, 8, Color("b08a45"), true, -1, true)
+			draw_circle(c, 8, Color(UI.INK, .55 if i < left else .3), false, 1.5, true)
 
 
 var records := Records.new()
@@ -46,7 +44,7 @@ var _bar := PanelContainer.new()
 var _name: Label
 var _status: Label
 var _clock: Label
-var _hearts := Hearts.new()
+var _chances := Chances.new()
 var _look: Button
 var _corner: HBoxContainer            # Records and Options on the home screen
 var _overlay: Control
@@ -64,7 +62,7 @@ func _ready() -> void:
 	_fit_window()
 	_build()
 	_build_menu()
-	for file in ["flip", "slide", "match", "miss", "click", "pop", "win", "burst"] + range(12).map(func(i): return "note_%d" % i):
+	for file in ["flip", "slide", "match", "miss", "click", "win", "burst"] + range(12).map(func(i): return "note_%d" % i):
 		var p := AudioStreamPlayer.new()
 		p.stream = load("res://assets/sounds/%s.wav" % file)
 		p.max_polyphony = 4
@@ -101,11 +99,16 @@ func _build() -> void:
 	_root.theme = UI.theme()
 	layer.add_child(_root)
 	var table := TextureRect.new()
-	var fade := GradientTexture2D.new()
-	fade.gradient = Gradient.new()
-	fade.gradient.colors = PackedColorArray([Color("3f86a8"), Color("1d4566")])
-	fade.fill_to = Vector2(0, 1)
-	table.texture = fade
+	var glow := GradientTexture2D.new()          # green baize under a lamp
+	glow.width = 512
+	glow.height = 512
+	glow.fill = GradientTexture2D.FILL_RADIAL
+	glow.fill_from = Vector2(.5, .35)
+	glow.fill_to = Vector2(.5, 1.25)
+	glow.gradient = Gradient.new()
+	glow.gradient.colors = PackedColorArray([Color("345e4e"), Color("14291f")])
+	table.texture = glow
+	table.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	table.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	table.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(table)
@@ -113,11 +116,11 @@ func _build() -> void:
 	_stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_stage)
 
-	_bar.add_theme_stylebox_override("panel", UI.box(UI.CREAM, 0, Color.TRANSPARENT, Vector2(18, 9)))
+	_bar.add_theme_stylebox_override("panel", UI.box(UI.IVORY, 0, Color.TRANSPARENT, Vector2(18, 9)))
 	_bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	_root.add_child(_bar)
-	_name = UI.label("", 20)
-	_name.add_theme_font_override("font", UI.font(900))
+	_name = UI.label("", 23)
+	_name.add_theme_font_override("font", UI.title_font())
 	_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_status = UI.label("", 19)
@@ -129,7 +132,7 @@ func _build() -> void:
 	_root.resized.connect(narrow)
 	narrow.call_deferred()
 	_look = UI.button("Quick look", func(): game.quick_look())
-	var buttons := [UI.button("All games", go_home), _name, room, _status, _hearts, _clock, UI.spacer(), _look,
+	var buttons := [UI.button("All games", go_home), _name, room, _status, _chances, _clock, UI.spacer(), _look,
 		UI.button("Start again", restart), UI.button("Options", show_options), UI.button("Help", show_help)]
 	for b in buttons:
 		if b is Button:
@@ -149,7 +152,7 @@ func _build() -> void:
 	_root.add_child(_corner)
 
 	_toast = UI.label("", 21, UI.INK)
-	_toast.add_theme_stylebox_override("normal", UI.box(UI.CREAM, 24, Color.TRANSPARENT, Vector2(28, 9)))
+	_toast.add_theme_stylebox_override("normal", UI.box(UI.IVORY, 8, UI.BRASS, Vector2(28, 9), 1))
 	_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_toast.z_index = 40
 	_toast.modulate.a = 0.0
@@ -227,8 +230,8 @@ func refresh() -> void:
 	if game == null:
 		return
 	_status.text = game.status()
-	_hearts.visible = game.hearts() >= 0
-	_hearts.left = game.hearts()
+	_chances.visible = game.chances() >= 0
+	_chances.left = game.chances()
 	_look.visible = Modes.is_cards(config.mode) and config.players == 1
 	_look.disabled = not game.can_look()
 
@@ -266,6 +269,7 @@ func go_home() -> void:
 
 
 func play(mode: String, set_name: String, level: int, players := 1, look := false) -> void:
+	set_name = Modes.set_for(mode, set_name)
 	_clear_stage()
 	config = {"mode": mode, "set": set_name, "level": level, "players": players, "look": look}
 	records.set_setting("last_" + mode, [set_name, level, players, look])
@@ -305,7 +309,7 @@ func _open(content: Control, closable := true) -> void:
 	_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_overlay.z_index = 50
 	var shade := ColorRect.new()
-	shade.color = Color("0b2233", .62)
+	shade.color = Color(UI.SHADE, .7)
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_overlay.add_child(shade)
 	if closable:
@@ -348,17 +352,17 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func show_setup(mode: String) -> void:
 	var info: Dictionary = Modes.INFO[mode]
 	var last: Array = records.setting("last_" + mode, ["animals", 0, 1, false])
-	var pick := {"set": last[0], "level": last[1], "players": last[2], "look": last[3]}
+	var pick := {"set": Modes.set_for(mode, last[0]), "level": last[1], "players": last[2], "look": last[3]}
 	var about := UI.label("", 18, UI.SOFT, 640)
 	var best := UI.label("", 18, UI.GREEN)
 	var update := func():
 		about.text = info.levels[pick.level]
 		best.text = best_text(mode, pick.level)
 		best.visible = best.text != "" and pick.players == 1
-	var rows := [UI.label(info.name, 34), UI.label(info.about, 20, UI.INK, 660)]
+	var rows := [UI.label(info.name, 38), UI.label(info.about, 20, UI.INK, 660)]
 	if info.sets.size():
 		rows.append(UI.label("Pictures", 17, UI.SOFT))
-		rows.append(UI.choice(info.sets.map(func(s): return Pictures.SETS[s].name), info.sets.find(pick.set), func(i): pick.set = info.sets[i]))
+		rows.append(UI.choice(info.sets.map(func(s): return Pictures.SETS[s]), info.sets.find(pick.set), func(i): pick.set = info.sets[i]))
 	rows.append(UI.label("Level", 17, UI.SOFT))
 	rows.append(UI.choice(Modes.LEVELS, pick.level, func(i):
 		pick.level = i
@@ -388,10 +392,10 @@ func _on_finished(result: Dictionary) -> void:
 	var title := ""
 	var lines: Array = []
 	if Modes.is_cards(config.mode):
-		title = "You found them all!"
+		title = "All found"
 		if config.players == 2:
 			var s: Array = result.scores
-			title = "It's a draw!" if s[0] == s[1] else "Player %d wins!" % (1 if s[0] > s[1] else 2)
+			title = "A draw" if s[0] == s[1] else "Player %d wins" % (1 if s[0] > s[1] else 2)
 			lines.append("Player 1 found %d, Player 2 found %d" % s)
 		else:
 			lines.append("%d turns in %s" % [result.turns, Records.clock(result.seconds)])
@@ -402,7 +406,7 @@ func _on_finished(result: Dictionary) -> void:
 			else:
 				broken = records.cards_won(config.mode, config.level, result.turns, result.seconds)
 	else:
-		title = "You did every round!" if result.won else "Good game!"
+		title = "Every round completed" if result.won else "Well played"
 		lines.append("%d round%s completed" % [result.rounds, "" if result.rounds == 1 else "s"])
 		if result.rounds > 0:
 			broken = records.rounds_done(config.mode, config.level, result.rounds)
@@ -410,8 +414,8 @@ func _on_finished(result: Dictionary) -> void:
 		sound("win")
 	var rows := []
 	if broken.size():
-		rows.append(UI.label("New personal best" + ("s!" if broken.size() > 1 else "!"), 20, UI.CORAL))
-	rows.append(UI.label(title, 38))
+		rows.append(UI.label("New personal best" + ("s" if broken.size() > 1 else ""), 20, UI.RUST))
+	rows.append(UI.label(title, 42))
 	for l in lines:
 		rows.append(UI.label(l, 21))
 	for b in broken:
@@ -434,11 +438,11 @@ func _on_finished(result: Dictionary) -> void:
 	_open(UI.column(rows, 10), false)
 	_overlay.set_meta("go", restart)
 	if broken.size() or (result.won and config.players == 2):
-		fireworks.launch(12)
+		fireworks.launch(8)
 
 
 func show_options() -> void:
-	var rows := [UI.label("Options", 34)]
+	var rows := [UI.label("Options", 38)]
 	for o in [
 		["Missed cards stay up", ["Until I click", "A little while", "Briefly"], "stay", 1],
 		["Names under the pictures", ["Hide", "Show"], "names", 1],
@@ -474,7 +478,7 @@ func best_line(mode: String) -> String:
 func show_records() -> void:
 	var grid := GridContainer.new()
 	grid.columns = 5
-	grid.add_theme_constant_override("h_separation", 34)
+	grid.add_theme_constant_override("h_separation", 38)
 	grid.add_theme_constant_override("v_separation", 9)
 	for head in ["", "Easy", "Medium", "Hard", "Expert"]:
 		grid.add_child(UI.label(head, 17, UI.SOFT))
@@ -497,7 +501,7 @@ func show_records() -> void:
 		if home:
 			go_home()
 		show_records())
-	_open(UI.column([UI.label("Records", 34), UI.label("Fewest turns and quickest time for card games, most rounds for the others.", 17, UI.SOFT), grid,
+	_open(UI.column([UI.label("Records", 38), UI.label("Fewest turns and quickest time for card games, most rounds for the others.", 17, UI.SOFT), grid,
 		UI.row([clear, UI.spacer(), UI.button("Done", close_overlay, true)])], 16))
 	_overlay.set_meta("go", close_overlay)
 
@@ -506,18 +510,18 @@ func show_help() -> void:
 	if game == null:
 		return
 	var info: Dictionary = Modes.INFO[config.mode]
-	var rows := [UI.label(info.name, 34), UI.label(info.about, 20, UI.INK, 640)]
-	var more := "You have three hearts, and a mistake costs one. The game ends after %d rounds or when the hearts run out." % info.get("rounds", 0)
+	var rows := [UI.label(info.name, 38), UI.label(info.about, 20, UI.INK, 640)]
+	var more := "The game lasts %d rounds, or until your third mistake. The discs at the top show how many chances are left." % info.get("rounds", 0)
 	match config.mode:
 		"homes":
-			more = "Who lives where: " + ", ".join(Pictures.HOMES.map(func(h): return "%s (%s)" % [Pictures.label("pictures/" + h[0]), Pictures.label("scenes/" + h[1]).to_lower() if h[1] != "ice" else "Antarctica"])) + "."
+			more = "Who lives where: " + ", ".join(Pictures.HOMES.map(func(h): return "%s (%s)" % [Pictures.label("animals/" + h[0]), Pictures.label("places/" + h[1])])) + "."
 		"pairs", "threes", "wander", "cars":
 			more = "Missed cards turn back by themselves, or straight away if you click. Finish in as few turns as you can."
 	rows.append(UI.label(more, 18, UI.SOFT, 640))
 	if Modes.is_cards(config.mode):
 		rows.append(UI.label("Stuck? Quick look shows every card for a moment, but then the game doesn't count for a record. With two players, a match earns another turn.", 18, UI.SOFT, 640))
 	rows.append(UI.label("Keyboard: arrow keys and Space work too, and Esc goes back to all games.", 18, UI.SOFT, 640))
-	rows.append(UI.row([UI.spacer(), UI.button("Got it", close_overlay, true)]))
+	rows.append(UI.row([UI.spacer(), UI.button("Done", close_overlay, true)]))
 	_open(UI.column(rows, 14))
 	_overlay.set_meta("go", close_overlay)
 
@@ -529,5 +533,5 @@ func show_credits() -> void:
 	text.add_theme_font_size_override("normal_font_size", 16)
 	text.selection_enabled = true
 	text.text = FileAccess.get_file_as_string("res://assets/credits.txt")
-	_open(UI.column([UI.label("Credits", 34), text, UI.row([UI.spacer(), UI.button("Done", close_overlay, true)])], 14))
+	_open(UI.column([UI.label("Credits", 38), text, UI.row([UI.spacer(), UI.button("Done", close_overlay, true)])], 14))
 	_overlay.set_meta("go", close_overlay)

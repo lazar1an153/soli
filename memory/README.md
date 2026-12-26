@@ -1,7 +1,7 @@
 # Soli Memory
 
-Ten memory games for the Mac, with animals, landscapes and classic cars. No
-ads, no accounts, no network, no nagging. Built with **Godot 4.7.2**, as a
+Ten memory games for the Mac, played with photographs of wildlife, landscapes,
+landmarks, flowers and classic cars. No ads, no accounts, no network, no nagging. Built with **Godot 4.7.2**, as a
 sibling of Soli in the same repository.
 
 ![The ten games](docs/home.png)
@@ -18,22 +18,22 @@ Anyway**. After that it opens normally.
 | Game | How it plays |
 | --- | --- |
 | Pairs | Find two of the same |
-| Animal Homes | Match each animal with the landscape it lives in |
+| Habitats | Match each animal with the landscape it lives in |
 | Car Spotter | Match two different photos of the same classic car model |
 | Threes | Find three of the same in one turn |
-| Wandering Cards | Pairs, but cards change places after a miss |
-| Hide and Seek | Remember which bush each animal is behind |
-| Who Left? | One animal slips away in the night. Which? |
+| Shifting Cards | Pairs, but cards change places after a miss |
+| Where Was It? | Study the cards, then find them face down |
+| What's Missing? | One card is taken away. Which? |
 | New Arrival | Spot the picture that wasn't there before |
-| Road Trip | Pick out the places you visited, in order |
-| Follow the Animals | Play back a tune that keeps growing |
+| Grand Tour | Pick out the places you visited, in order |
+| In Sequence | Repeat a sequence that keeps growing |
 
-Pairs, Threes, Wandering Cards and New Arrival can use animals, landscapes,
-classic cars, food or things. Every game has four levels, described when you
+Most games can use any of the five sets of photographs. Grand Tour visits
+landmarks or landscapes. Every game has four levels, described when you
 choose one. The five card games can be played by two people taking turns.
 
 ![Car Spotter](docs/cars.png)
-![Hide and Seek](docs/hide.png)
+![Where Was It?](docs/where.png)
 
 ## Made to be comfortable
 
@@ -59,4 +59,4 @@ The packaged app can check itself by winning and losing every game with real
 clicks: `"Soli Memory.app/Contents/MacOS/Soli Memory" -- --smoke-test --out=/tmp`.
 GitHub Actions runs that on an Apple silicon Mac for each pull request.
 
-Art and photo sources are in [CREDITS.md](CREDITS.md).
+Photo sources are in [CREDITS.md](CREDITS.md).

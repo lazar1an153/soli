@@ -38,14 +38,18 @@ func pictures() -> void:
 		var ids := Pictures.ids(s)
 		check(unique(ids), s + " has no repeats")
 		check(ids.size() >= 24, s + " has enough pictures")
+		check(unique(ids.map(Pictures.label)), s + " names are unique")
 		for id in ids:
 			check(Pictures.texture(id) != null and Pictures.label(id) != "", "picture " + id)
 	for k in Pictures.CARS:
 		check(ResourceLoader.exists("res://assets/cars/%s_2.jpg" % k), "second photo of " + k)
-	check(unique(Pictures.CARS.values()) and unique(Pictures.PLACES.values()), "names are unique")
 	for h in Pictures.HOMES:
 		check(Pictures.ANIMALS.has(h[0]) and Pictures.PLACES.has(h[1]), "home of " + h[0])
 	check(unique(Pictures.HOMES.map(func(h): return h[1])), "one animal per home")
+	for mode in Modes.ORDER:
+		for s in Modes.INFO[mode].sets:
+			check(Pictures.SETS.has(s) and Modes.set_for(mode, s) == s, "%s can use %s" % [mode, s])
+	check(Modes.set_for("pairs", "food") == "animals" and Modes.set_for("trip", "animals") == "landmarks", "sets a game doesn't have are replaced")
 
 
 ## Every card game, set and level: right number of cards, solvable, fits a small window.
@@ -72,7 +76,7 @@ func cards() -> void:
 							d.pick(i)
 				check(d.won() and d.turns == n / d.need, "%s %d can be won in %d turns" % [mode, level, n / d.need])
 				var space := Rect2(0, 0, 900, 540)
-				var grid := Deck.layout(n, space.size, 1.14, 12)
+				var grid := Deck.layout(n, space.size, 1.11, 12)
 				check(grid.size.x >= 70, "%s %d cards are big enough: %s" % [mode, level, grid.size])
 				for i in n:
 					check(space.grow(.5).encloses(Rect2(Deck.place(i, n, grid, space, 12), grid.size)), "card %d of %d is on the table" % [i, n])
@@ -118,17 +122,24 @@ func rounds() -> void:
 	rng.seed = 3
 	for level in 4:
 		for r in Modes.INFO.hide.rounds:
-			var h := Puzzles.hide(level, r, rng)
-			check(unique(h.animals) and unique(h.spots) and h.animals.size() == h.spots.size(), "hide: everyone has a place")
-			check(unique(h.ask) and h.ask.all(func(i): return i < h.animals.size()), "hide: asks about who is there")
+			for s in Modes.INFO.hide.sets:
+				var h := Puzzles.hide(level, r, s, rng)
+				check(unique(h.ids) and h.ids.size() == Modes.INFO.hide.sizes[level] + r, "hide: enough %s" % s)
+				check(unique(h.ask) and h.ask.all(func(id): return h.ids.has(id)), "hide: asks about cards on the table")
+				var moved: Array = []
+				for pair in h.swaps:
+					moved += pair
+				check(unique(moved) and moved.all(func(i): return i < h.ids.size()), "hide: a card moves once")
 		for r in Modes.INFO.gone.rounds:
-			var g := Puzzles.gone(level, r, rng)
-			check(g.animals.size() == g.later.size() and unique(g.later), "gone: everyone has a place")
-			check(g.animals.has(g.left) and unique(g.choices), "gone: someone who was there left")
-			check(g.choices.filter(func(c): return g.animals.has(c)) == [g.left], "gone: only one answer is right")
+			for s in Modes.INFO.gone.sets:
+				var g := Puzzles.gone(level, r, s, rng)
+				check(g.ids.has(g.gone) and unique(g.choices), "gone: the missing card was there")
+				check(g.choices.size() == [3, 4, 6, 8][level], "gone: enough %s to choose from" % s)
+				check(g.choices.filter(func(c): return g.ids.has(c)) == [g.gone], "gone: only one answer is right")
 		for r in Modes.INFO.trip.rounds:
-			var t := Puzzles.trip(level, r, rng)
-			check(unique(t.stops) and unique(t.shown) and t.stops.all(func(s): return t.shown.has(s)), "trip: every stop can be picked")
+			for s in Modes.INFO.trip.sets:
+				var t := Puzzles.trip(level, r, s, rng)
+				check(unique(t.stops) and unique(t.shown) and t.stops.all(func(x): return t.shown.has(x)), "trip: every stop can be picked")
 		for s in Pictures.SETS:
 			var a := Puzzles.arrival(level, s, rng)
 			check(unique(a.ids) and a.ids.size() == a.start + Modes.INFO.arrival.rounds, "arrival: enough %s" % s)

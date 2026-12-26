@@ -1,5 +1,5 @@
 extends Control
-## What the five round games share: a prompt, three hearts and a run of rounds.
+## What the five round games share: a prompt, three chances and a run of rounds.
 ## A game overrides play_round(), which returns whether the round was solved. It
 ## has no return type on purpose: in Godot 4.7.2, awaiting a coroutine declared
 ## "-> bool" leaves its unfinished state where the caller keeps other bools.
@@ -10,7 +10,7 @@ const Pictures = preload("res://scripts/pictures.gd")
 const Puzzles = preload("res://scripts/puzzles.gd")
 const Modes = preload("res://scripts/modes.gd")
 const UI = preload("res://scripts/ui.gd")
-const PRAISE := ["Well done!", "Spot on!", "Lovely!", "That's right!", "Beautifully done!"]
+const PRAISE := ["Correct", "That's right", "Well remembered", "Exactly right"]
 const TOP := 92.0                     # room for the prompt
 
 signal finished(result: Dictionary)
@@ -24,6 +24,7 @@ var round_ := 0
 var lives := 3
 var elapsed := 0.0
 var over := false
+var cards: Array = []
 var answer: Variant                   # what a perfect player would click next; for the self-test
 var _panel := PanelContainer.new()
 var _prompt: Label
@@ -34,14 +35,14 @@ var _button: Button
 func start() -> void:
 	rng.randomize()
 	setup()
-	_prompt = UI.label("", 25)
-	_prompt.add_theme_font_override("font", UI.font(800))
+	_prompt = UI.label("", 24)
+	_prompt.add_theme_font_override("font", UI.font(600))
 	_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_picture.custom_minimum_size = Vector2(54, 54)
+	_picture.custom_minimum_size = Vector2(72, 54)
 	_picture.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_button = UI.button("", func(): action.emit(), true)
-	_panel.add_theme_stylebox_override("panel", UI.box(Color(UI.CREAM, .96), 20, Color.TRANSPARENT, Vector2(24, 8)))
+	_panel.add_theme_stylebox_override("panel", UI.box(UI.IVORY, 8, UI.BRASS, Vector2(24, 8), 1))
 	var row := UI.row([_picture, _prompt, _button], 18)
 	row.custom_minimum_size.y = 58
 	_panel.add_child(row)
@@ -81,7 +82,7 @@ func setup() -> void:
 
 
 func arrange() -> void:
-	pass
+	lay_out()
 
 
 func play_round():
@@ -110,18 +111,51 @@ func press(text: String, button: String) -> void:
 	main.sound("click")
 
 
-func lose_heart() -> void:
+func lose_chance() -> void:
 	lives -= 1
 	main.sound("miss")
 	main.refresh()
 
 
-## Lays cards out in the space under the prompt.
-func lay_out(cards: Array, aspect := 1.0, most := 190.0) -> void:
-	var space := Rect2(Vector2(40, TOP), size - Vector2(80, TOP + 24))
+## Puts new cards on the table in place of the old ones. A click on one emits `chosen`.
+func deal(ids: Array, up := true) -> void:
+	for c in cards:
+		c.queue_free()
+	cards = []
+	for id in ids:
+		var c := Card.new(id, up, names())
+		c.pressed.connect(func(): chosen.emit(c))
+		add_child(c)
+		cards.append(c)
+	arrange()
+
+
+## Waits for a click on a card, while no panel is open. `right` is the one hoped for.
+func pick(right: Control) -> Control:
+	answer = right
+	var c: Control = await chosen
+	while main.covered():
+		c = await chosen
+	answer = null
+	return c
+
+
+func card_of(id: String) -> Control:
+	return cards.filter(func(c): return c.id == id)[0]
+
+
+func turn_all(up: bool) -> void:
+	for c in cards:
+		c.turn(up, main.t(.3))
+	main.sound("flip")
+
+
+## Lays the cards out in the space under the prompt.
+func lay_out(top := TOP, most := 260.0) -> void:
+	var space := Rect2(Vector2(40, top), size - Vector2(80, top + 24))
 	if cards.is_empty():
 		return
-	var grid := Deck.layout(cards.size(), space.size, Card.shape(aspect, cards[0].caption), 16)
+	var grid := Deck.layout(cards.size(), space.size, Card.shape(cards[0].caption), 16)
 	if grid.size.x > most:
 		grid.size *= most / grid.size.x
 	for i in cards.size():
@@ -147,5 +181,5 @@ func status() -> String:
 	return "Round %d of %d" % [mini(round_ + 1, Modes.INFO[config.mode].rounds), Modes.INFO[config.mode].rounds]
 
 
-func hearts() -> int:
+func chances() -> int:
 	return lives
