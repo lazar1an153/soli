@@ -1,0 +1,38 @@
+; Engine configuration file.
+; Soli Kniffel - the German dice game without the ads.
+
+config_version=5
+
+[application]
+
+config/name="Soli Kniffel"
+config/description="The German dice game, with pairs, against the computer or a friend. No ads, no accounts, no nags."
+config/version="1.2.1"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://icon.png"
+config/macos_native_icon="res://icon.png"
+run/low_processor_mode=true
+run/flush_stdout_on_print=true
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=820
+window/size/min_width=960
+window/size/min_height=640
+window/dpi/allow_hidpi=true
+
+[physics]
+
+common/physics_ticks_per_second=120
+3d/physics_engine="Jolt Physics"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+anti_aliasing/quality/msaa_3d=2
+lights_and_shadows/directional_shadow/size=4096
+environment/defaults/default_clear_color=Color(0.2, 0.12, 0.07, 1)

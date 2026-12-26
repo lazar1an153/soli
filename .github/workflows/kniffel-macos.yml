@@ -1,0 +1,78 @@
+name: Soli Kniffel for Mac
+
+on:
+  pull_request:
+    paths: ["kniffel/**", ".github/workflows/kniffel-macos.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GODOT: 4.7.2
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot and its macOS template
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/$GODOT-stable"
+          mkdir "$RUNNER_TEMP/godot" && cd "$RUNNER_TEMP/godot"
+          curl -fsSLO "$base/Godot_v$GODOT-stable_linux.x86_64.zip"
+          curl -fsSLO "$base/Godot_v$GODOT-stable_export_templates.tpz"
+          curl -fsSL "$base/SHA512-SUMS.txt" | sha512sum -c --ignore-missing
+          unzip -q Godot_*.zip
+          sudo mv "Godot_v$GODOT-stable_linux.x86_64" /usr/local/bin/godot
+          dir="$HOME/.local/share/godot/export_templates/$GODOT.stable"
+          mkdir -p "$dir"
+          unzip -qj Godot_*.tpz templates/macos.zip templates/version.txt -d "$dir"
+      - name: Rule tests
+        run: |
+          godot --headless --path kniffel --import
+          godot --headless --path kniffel -s res://tests/test_rules.gd
+      - name: Export
+        run: |
+          mkdir -p kniffel/builds
+          godot --headless --path kniffel --export-release macOS "builds/Soli Kniffel.zip"
+          sha256sum kniffel/builds/*.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Soli-Kniffel-mac
+          path: kniffel/builds/*.zip
+
+  play:
+    needs: build
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Soli-Kniffel-mac
+      - name: Unpack and inspect
+        run: |
+          sw_vers; uname -m
+          ditto -xk "Soli Kniffel.zip" .
+          codesign --verify --deep --strict --verbose=2 "Soli Kniffel.app"
+          lipo -info "Soli Kniffel.app/Contents/MacOS/Soli Kniffel"
+      - name: Play the packaged app
+        shell: bash          # with pipefail, so a failed test fails the step
+        run: |
+          mkdir shots
+          perl -e 'alarm 480; exec @ARGV' "Soli Kniffel.app/Contents/MacOS/Soli Kniffel" -- --smoke-test --out="$PWD/shots" 2>&1 | tee log.txt
+          ! grep -E "SCRIPT ERROR" log.txt
+      - name: Open it the normal way
+        run: |
+          open "Soli Kniffel.app"
+          sleep 15
+          pgrep -fl "Soli Kniffel.app/Contents/MacOS"
+          screencapture -x shots/desktop.png || true
+          osascript -e 'tell application "System Events" to get name of menu bar items of menu bar 1 of process "Soli Kniffel"' || true
+          pkill -f "Soli Kniffel.app/Contents/MacOS"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots-macos-15
+          path: shots
