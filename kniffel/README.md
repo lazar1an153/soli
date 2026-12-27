@@ -1,6 +1,6 @@
 # Soli Kniffel
 
-The German dice game for the Mac, with boxes for one and two pairs, against the
+The German dice game for Mac and Windows, with boxes for one and two pairs, against the
 computer, a friend, or on your own. No ads, no accounts, no network, no nagging.
 Built with **Godot 4.7.2**, as a sibling of Soli in the same repository.
 
@@ -12,6 +12,12 @@ Unzip the download and drag **Soli Kniffel** to Applications. It isn't notarized
 by Apple, so the first time you open it macOS refuses: click **Done**, go to
 **System Settings > Privacy & Security**, scroll down and click **Open
 Anyway**. After that it opens normally.
+
+## Install on Windows
+
+Unzip the download and double-click **Soli Kniffel.exe**. It is a single file that needs no
+installer, for 64-bit Windows 10 and 11. It isn't signed, so if Windows says it
+protected your PC, click **More info**, then **Run anyway**.
 
 ## The sheet
 
@@ -66,10 +72,11 @@ godot --headless --path kniffel --import
 godot --headless --path kniffel -s res://tests/test_rules.gd
 mkdir -p kniffel/builds
 godot --headless --path kniffel --export-release macOS "builds/Soli Kniffel.zip"
+godot --headless --path kniffel --export-release "Windows Desktop" "builds/Soli Kniffel.exe"
 ```
 
 The packaged app can check itself by playing whole games with real clicks:
 `"Soli Kniffel.app/Contents/MacOS/Soli Kniffel" -- --smoke-test --out=/tmp`.
-GitHub Actions runs that on an Apple silicon Mac for each pull request.
+GitHub Actions runs that on an Apple silicon Mac and on Windows for each pull request.
 
 See [CREDITS.md](CREDITS.md).

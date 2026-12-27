@@ -146,7 +146,15 @@ func _pretend_retina() -> bool:
 
 
 func _screen_scale() -> float:
-	return 2.0 if _pretend_retina() else DisplayServer.screen_get_scale(get_window().current_screen)
+	if _pretend_retina():
+		return 2.0
+	var screen := get_window().current_screen
+	if OS.get_name() != "Windows":
+		return DisplayServer.screen_get_scale(screen)
+	# Godot reports no scale on Windows, so work it out from the display setting
+	# (125%, 150%...), but never so large that a comfortable window doesn't fit.
+	var room := Vector2(DisplayServer.screen_get_usable_rect(screen).size) / Vector2(960, 640 + TITLE_BAR)
+	return clampf(DisplayServer.screen_get_dpi(screen) / 96.0, 1.0, maxf(1.0, minf(room.x, room.y)))
 
 
 ## macOS counts window sizes in screen pixels, so on a Retina display the

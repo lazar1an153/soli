@@ -1,6 +1,6 @@
 # Soli Memory
 
-Ten memory games for the Mac, played with photographs of wildlife, landscapes,
+Ten memory games for Mac and Windows, played with photographs of wildlife, landscapes,
 landmarks, flowers and classic cars. No ads, no accounts, no network, no nagging. Built with **Godot 4.7.2**, as a
 sibling of Soli in the same repository.
 
@@ -12,6 +12,12 @@ Unzip the download and drag **Soli Memory** to Applications. It isn't notarized
 by Apple, so the first time you open it macOS refuses: click **Done**, go to
 **System Settings > Privacy & Security**, scroll down and click **Open
 Anyway**. After that it opens normally.
+
+## Install on Windows
+
+Unzip the download and double-click **Soli Memory.exe**. It is a single file that needs no
+installer, for 64-bit Windows 10 and 11. It isn't signed, so if Windows says it
+protected your PC, click **More info**, then **Run anyway**.
 
 ## The games
 
@@ -53,10 +59,11 @@ godot --headless --path memory --import
 godot --headless --path memory -s res://tests/test_rules.gd
 mkdir -p memory/builds
 godot --headless --path memory --export-release macOS "builds/Soli Memory.zip"
+godot --headless --path memory --export-release "Windows Desktop" "builds/Soli Memory.exe"
 ```
 
 The packaged app can check itself by winning and losing every game with real
 clicks: `"Soli Memory.app/Contents/MacOS/Soli Memory" -- --smoke-test --out=/tmp`.
-GitHub Actions runs that on an Apple silicon Mac for each pull request.
+GitHub Actions runs that on an Apple silicon Mac and on Windows for each pull request.
 
 Photo sources are in [CREDITS.md](CREDITS.md).

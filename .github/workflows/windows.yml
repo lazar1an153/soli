@@ -1,0 +1,64 @@
+name: Games for Windows
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GODOT: 4.7.2
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {dir: ".", name: "Soli"}
+          - {dir: mahjong, name: "Soli Mahjong"}
+          - {dir: memory, name: "Soli Memory"}
+          - {dir: kniffel, name: "Soli Kniffel"}
+    defaults:
+      run:
+        shell: bash          # with pipefail, so a failed test fails the step
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot and its Windows template
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/$GODOT-stable"
+          mkdir -p "$RUNNER_TEMP/godot" && cd "$RUNNER_TEMP/godot"
+          curl -fsSLO "$base/Godot_v$GODOT-stable_win64.exe.zip"
+          curl -fsSLO "$base/Godot_v$GODOT-stable_export_templates.tpz"
+          curl -fsSL "$base/SHA512-SUMS.txt" | tr -d '\r' | sha512sum -c --ignore-missing
+          unzip -q Godot_*.zip
+          dir="$APPDATA/Godot/export_templates/$GODOT.stable"
+          mkdir -p "$dir"
+          unzip -qj Godot_*.tpz templates/windows_release_x86_64.exe templates/version.txt -d "$dir"
+          echo "GODOT_EXE=$PWD/Godot_v$GODOT-stable_win64_console.exe" >> "$GITHUB_ENV"
+      - name: Rule tests
+        run: |
+          "$GODOT_EXE" --headless --path "${{ matrix.dir }}" --import
+          "$GODOT_EXE" --headless --path "${{ matrix.dir }}" -s res://tests/test_rules.gd
+      - name: Export
+        run: |
+          mkdir -p out shots "${{ matrix.dir }}/builds"
+          "$GODOT_EXE" --headless --path "${{ matrix.dir }}" --export-release "Windows Desktop" "$(cygpath -m "$PWD")/out/${{ matrix.name }}.exe"
+          ls -l out
+      # The runner has no graphics card; Godot falls back to Direct3D in software.
+      - name: Play the packaged game
+        run: |
+          timeout 900 "out/${{ matrix.name }}.exe" -- --smoke-test --out="$(cygpath -m "$PWD")/shots" 2>&1 | tee log.txt
+          ! grep -E "SCRIPT ERROR" log.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots-${{ matrix.name }}
+          path: shots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}-windows
+          path: out

@@ -10,13 +10,14 @@ graphics.
 
 Fancy a dice game? See [kniffel/](kniffel/README.md): German Kniffel against the computer.
 
-Prefer memory games? See [memory/](memory/README.md): ten of them, for the Mac.
+Prefer memory games? See [memory/](memory/README.md): ten of them.
 
-Looking for mahjong solitaire on the Mac? See [mahjong/](mahjong/README.md).
+Looking for mahjong solitaire? See [mahjong/](mahjong/README.md).
 
 ## Play
 
-**Windows:** put `Godot_v4.7.2-stable_win64.exe` in this folder (or in
+**Windows:** build `Soli.exe` (see below) and double-click it; it is a single
+file with no installer. To run from source instead, put `Godot_v4.7.2-stable_win64.exe` in this folder (or in
 `tools\godot\`) and double-click `run_windows.bat`. Or open the folder in the
 Godot editor and press F5.
 
@@ -117,7 +118,7 @@ godot --headless --path . -s res://tests/test_rules.gd
 ```
 
 The packaged game can also play itself through a short check, which GitHub runs
-on an Apple silicon Mac for each pull request (it saves over your settings):
+on an Apple silicon Mac and on Windows for each pull request (it saves over your settings):
 
 ```
 Soli.app/Contents/MacOS/Soli -- --smoke-test --out=/some/folder
