@@ -91,12 +91,22 @@ func _ready() -> void:
 		add_child(load("res://scripts/smoke_test.gd").new())
 
 
-## Retina Macs report two pixels per point; scale the window and interface.
+## Godot reports no scale on Windows, so work it out from the display setting
+## (125%, 150%...), but never so large that the smallest window doesn't fit.
+func _screen_scale() -> float:
+	if testing and OS.get_cmdline_user_args().has("--retina"):
+		return 2.0
+	var screen := get_window().current_screen
+	if OS.get_name() != "Windows":
+		return DisplayServer.screen_get_scale(screen)
+	var room := Vector2(DisplayServer.screen_get_usable_rect(screen).size) / Vector2(960, 640 + 32)
+	return clampf(DisplayServer.screen_get_dpi(screen) / 96.0, 1.0, maxf(1.0, minf(room.x, room.y)))
+
+
+## Scale the window and interface to suit the display.
 func _fit_window() -> void:
 	var w := get_window()
-	var scale := DisplayServer.screen_get_scale(w.current_screen)
-	if testing and OS.get_cmdline_user_args().has("--retina"):
-		scale = 2.0
+	var scale := _screen_scale()
 	w.content_scale_factor = scale
 	w.min_size = Vector2i(Vector2(960, 640) * scale)
 	var area := DisplayServer.screen_get_usable_rect(w.current_screen)
@@ -104,7 +114,7 @@ func _fit_window() -> void:
 	w.size = Vector2i(Vector2(1280, 820) * scale).min(room)
 	w.position = area.position + (area.size - w.size) / 2 + Vector2i(0, int(14 * scale))
 	w.dpi_changed.connect(func():
-		w.content_scale_factor = DisplayServer.screen_get_scale(w.current_screen)
+		w.content_scale_factor = _screen_scale()
 		w.min_size = Vector2i(Vector2(960, 640) * w.content_scale_factor))
 
 

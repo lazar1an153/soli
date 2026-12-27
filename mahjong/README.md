@@ -1,6 +1,6 @@
 # Soli Mahjong
 
-Mahjong solitaire for the Mac. No ads, no accounts, no network, no nagging.
+Mahjong solitaire for Mac and Windows. No ads, no accounts, no network, no nagging.
 Built with **Godot 4.7.2**, as a sibling of Soli in the same repository.
 
 ![Turtle board](docs/turtle.png)
@@ -11,6 +11,12 @@ One download runs on both Apple silicon and Intel Macs. Unzip it and drag
 **Soli Mahjong** to Applications. It isn't notarized by Apple, so the first
 time you open it macOS refuses: go to **System Settings > Privacy & Security**,
 scroll down and click **Open Anyway**. After that it opens normally.
+
+## Install on Windows
+
+Unzip the download and double-click **Soli Mahjong.exe**. It is a single file that needs no
+installer, for 64-bit Windows 10 and 11. It isn't signed, so if Windows says it
+protected your PC, click **More info**, then **Run anyway**.
 
 ## Variants
 
@@ -76,11 +82,12 @@ and fireworks. Times count only without hints and shuffles.
 godot --headless --path mahjong --import
 godot --headless --path mahjong -s res://tests/test_rules.gd
 godot --headless --path mahjong --export-release macOS "builds/Soli Mahjong.zip"
+godot --headless --path mahjong --export-release "Windows Desktop" "builds/Soli Mahjong.exe"
 ```
 
 The packaged app can check itself by playing every variant through the real
 interface: `"Soli Mahjong.app/Contents/MacOS/Soli Mahjong" -- --smoke-test --out=/tmp`.
-GitHub Actions runs that on an Apple silicon Mac for each pull request. The app
+GitHub Actions runs that on an Apple silicon Mac and on Windows for each pull request. The app
 also contains an Intel build, which is only lightly tested.
 
 Art and sound sources are in [CREDITS.md](CREDITS.md).
